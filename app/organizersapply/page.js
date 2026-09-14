@@ -41,7 +41,7 @@ export default function OrganizersApplyPage() {
   
         {/* Button */}
         <a
-          href="https://forms.gle/MekddvN3KW9P2K5S7"
+          href="https://docs.google.com/forms/d/e/1FAIpQLSf6o9_ZAa9cjiTn1f_-jN5GphtHEKKUrvGFrrRV-kC00bKg2w/viewform"
           target="_blank"
           rel="noopener noreferrer"
           className="mt-8 mb-12 px-10 py-4 rounded-full text-white font-bold text-lg 
