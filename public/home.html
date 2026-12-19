@@ -157,6 +157,8 @@ footer{background:linear-gradient(#2a0a2c00 30%,#2a0a2cf2 78%),#8d4a88 url(/site
 const $=s=>document.querySelector(s),co=$('#co');let ar=false;
 try{const f=new URLSearchParams(location.search).get('for');if(f)co.value=f.trim().slice(0,28)}catch(_){}
 {const H=document.querySelector('header'),P=document.querySelector('#cl'),f=()=>H.classList.toggle('away',P.getBoundingClientRect().top<innerHeight*.16);addEventListener('scroll',f,{passive:true});f()}
+/* as the walk scrolls away, the name fades before it can pass under the menu */
+{const F=$('#film'),C=$('#sky'),T=[...document.querySelectorAll('.bt')].pop(),s=(x,a,b)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},f=()=>{if(F.classList.contains('flat'))return;const e=F.getBoundingClientRect().bottom/innerHeight;C.style.opacity=s(e,.86,.98).toFixed(3);T.querySelector('.tx').style.opacity=s(e,.42,.6).toFixed(3)};addEventListener('scroll',f,{passive:true});f()}
 /* each request in grey, until the lamp reaches it */
 {const L=[...document.querySelectorAll('.cs')].map(c=>[c,c.querySelector('.pn')]),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};let vis=false;
 const f=t=>{if(!vis)return;for(const[c,p]of L){const r=c.getBoundingClientRect(),h=innerHeight;if(r.bottom<0||r.top>h)continue;const k=-r.top/(r.height-h),o=ease((k-.16)/.42),w=ease((k-.4)/.22);p.classList.toggle('off',o<=0);p.classList.toggle('full',o>=.999);p.style.setProperty('--sp',(o<=0?0:8+o*172).toFixed(1)+'deg');p.style.setProperty('--a',(calm?0:Math.sin(t/900)*13*(1-o)).toFixed(2)+'deg');p.style.setProperty('--w',(w*ease((r.bottom/h-.3)/.2)).toFixed(3));p.style.setProperty('--q',ease((r.bottom/h-.78)/.2).toFixed(3))}requestAnimationFrame(f)};
