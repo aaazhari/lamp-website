@@ -25,5 +25,6 @@
     if(t==='again'&&done){ var r=done; done=null; r('replay'); }
     if(t==='mute') mute(e.data.v); });
   addEventListener('keydown',function(e){ if(e.key==='Escape') say({t:'close'}); });
+  addEventListener('touchmove',function(e){ if(e.cancelable&&!(e.target.closest&&e.target.closest('input,textarea,.lp-screen'))) e.preventDefault(); },{passive:false});
   ['gesturestart','dblclick'].forEach(function(n){ addEventListener(n,function(e){ e.preventDefault(); },{passive:false}); });
 })();
