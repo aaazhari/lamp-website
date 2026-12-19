@@ -12,11 +12,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ page
   const n = clean(req.nextUrl.searchParams.get("for"));
   if (n) {
     const q = "?for=" + encodeURIComponent(n);
-    const title = page === "play" ? `${n}, level 1 is easy. Who reaches 10?` : `Something here has ${n}’s name on it`;
+    const title = page === "play" ? `Imagine this, made for ${n}` : `Something here has ${n}’s name on it`;
     const set = (key: string, v: string) => {
       html = html.replace(new RegExp(`(<meta (?:property|name)="${key}" content=")[^"]*(")`), (_, a, b) => a + esc(v) + b);
     };
-    const img = `https://lampevent.com/card/${page}${q}&v=1`;
+    const img = `https://lampevent.com/card/${page}${q}&v=2`;
     ["og:title", "twitter:title", "og:image:alt"].forEach((k) => set(k, title));
     ["og:image", "og:image:secure_url", "twitter:image"].forEach((k) => set(k, img));
     set("og:url", `https://lampevent.com/${page === "play" ? "play" : ""}${q}`);

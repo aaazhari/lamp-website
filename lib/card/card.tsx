@@ -18,17 +18,21 @@ export async function card(page: "home" | "play", name: string) {
       ? name
         ? [["Something", "#fff"], ["here has", "#fff"], [name + "’s", "#FFD98A"], ["name on it.", "#fff"]]
         : [["Something", "#fff"], ["here has", "#fff"], ["your name", "#FFD98A"], ["on it.", "#fff"]]
-      : name
-        ? [[name + ",", "#FF8A4D"], ["level 1", "#FFF0D8"], ["is easy.", "#FFF0D8"]]
-        : [["Level 1", "#FFF0D8"], ["is easy.", "#FF8A4D"]];
-  const base = page === "home" ? 80 : name ? 88 : 112;
+      : [...(name ? [[name + ",", "#FFD98A"] as [string, string]] : []), [name ? "play" : "Play", "#FFF0D8"], ["the game.", "#FFF0D8"], ["Keep", "#FF8A4D"], ["the gift.", "#FF8A4D"]];
+  const base = page === "home" ? 80 : name ? 66 : 86;
   const text = await new ImageResponse(
     (
-      <div style={{ width: 1200, height: 630, display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: "0 0 58px 60px", fontFamily: "P" }}>
+      <div style={{ width: 1200, height: 630, display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: page === "home" ? "0 0 58px 60px" : "0 0 44px 60px", fontFamily: "P" }}>
         {lines.map(([t, c], i) => {
           const size = Math.min(base, Math.floor((page === "home" ? 640 : 500) / (t.length * 0.6)));
-          return <div key={i} style={{ display: "flex", fontSize: size, lineHeight: 1.1, letterSpacing: "-0.025em", color: c, whiteSpace: "nowrap" }}>{t}</div>;
+          return <div key={i} style={{ display: "flex", fontSize: size, lineHeight: page === "home" ? 1.1 : 1, letterSpacing: "-0.025em", color: c, whiteSpace: "nowrap" }}>{t}</div>;
         })}
+        {page === "play" && (
+          <div style={{ display: "flex", alignSelf: "flex-start", alignItems: "center", marginTop: 26, padding: "0 34px", height: 76, borderRadius: 38, background: "#FF8A4D", color: "#1E1530", fontSize: 34, letterSpacing: "-0.01em" }}>
+            <svg width="24" height="28" viewBox="0 0 24 28" style={{ marginRight: 16 }}><path d="M2 2 L22 14 L2 26 Z" fill="#1E1530" /></svg>
+            Play now
+          </div>
+        )}
       </div>
     ),
     { width: 1200, height: 630, fonts: [{ name: "P", data: font, weight: 800, style: "normal" }] },
