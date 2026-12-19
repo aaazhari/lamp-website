@@ -2,8 +2,18 @@
 (()=>{
 const $=s=>document.querySelector(s),F=$('#film'),S=$('#stage'),C=$('#sky'),L=$('#lamp'),B=[...document.querySelectorAll('.bt')],N=B.length,who=$('#co');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,gl=calm?null:C.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});
-const film={ready:!!gl,lay(){},go(){},redraw(){}};window.film=film;
-if(!gl){F.classList.add('flat');document.querySelectorAll('.bt img').forEach(i=>{i.loading='lazy';i.src=i.dataset.src});$('#start').onclick=()=>B[1].scrollIntoView({behavior:calm?'auto':'smooth'});film.redraw=()=>{$('#nm').textContent=$('#nm2').textContent=who.value.trim()||who.placeholder};film.redraw();return}
+let cur=0,t0go=0,move=i=>B.forEach((b,j)=>b.classList.toggle('now',j===i));
+const RTL=()=>document.documentElement.dir==='rtl',nx=$('#start'),bk=$('#back'),sg=[...document.querySelectorAll('#seg i')];
+/* one rule: the button moves one step. It never moves by itself, and scrolling only leaves the story. */
+const label=()=>{const a=RTL();nx.textContent=cur===0?(a?'تذكّرها':'Remember it'):cur<N-1?(a?'التالي':'Next'):(a?'لنجعلها تحدث':'Make it happen');bk.hidden=cur===0;bk.setAttribute('aria-label',a?'السابق':'Back');$('#seg').hidden=cur===0||cur===N-1;$('#seg').setAttribute('aria-label',a?`الخطوة ${cur} من ${N-1}`:`Step ${cur} of ${N-1}`);sg.forEach((e,j)=>e.classList.toggle('k',j<cur))};
+const step=i=>{i=Math.max(0,Math.min(N-1,i));if(i===cur)return;cur=i;t0go=performance.now();label();move(i)};
+nx.onclick=()=>{if(cur===0)who.blur();if(cur<N-1)step(cur+1);else if(performance.now()-t0go>900)document.querySelector('footer .ask').click()};bk.onclick=()=>step(cur-1);
+let hit=null,slid=0;S.addEventListener('pointerdown',e=>{hit=[e.clientX,e.clientY]},{passive:true});S.addEventListener('pointerup',e=>{if(!hit)return;const x=e.clientX-hit[0],y=e.clientY-hit[1];hit=null;if(Math.abs(x)>45&&Math.abs(x)>Math.abs(y)*1.5&&!e.target.closest('input')){slid=performance.now();step(cur+((x<0)!==RTL()?1:-1))}},{passive:true});
+S.addEventListener('click',e=>{if(e.target.closest('a,button,input')||performance.now()-slid<400)return;if(cur>0&&cur<N-1)step(cur+1)});
+addEventListener('keydown',e=>{if((e.key!=='ArrowRight'&&e.key!=='ArrowLeft')||e.target.closest('input,textarea,dialog')||document.querySelector('dialog[open]')||Math.abs(S.getBoundingClientRect().top)>innerHeight*.4)return;step(cur+((e.key==='ArrowRight')!==RTL()?1:-1))});
+who.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nx.click()}});
+const film={redraw(){}};window.film=film;label();move(0);
+if(!gl){F.classList.add('flat');document.querySelectorAll('.bt img').forEach(i=>{i.src=i.dataset.src});film.redraw=()=>{$('#nm').textContent=$('#nm2').textContent=who.value.trim()||who.placeholder;label()};who.oninput=film.redraw;film.redraw();return}
 F.classList.add('live');
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision highp float;\n'+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
 const prog=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.bindAttribLocation(p,0,'g');gl.bindAttribLocation(p,1,'r');gl.linkProgram(p);const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;u[a]=gl.getUniformLocation(p,a)}return{p,u}};
@@ -40,7 +50,7 @@ gl.bindVertexArray(vq);gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.bufferData(gl.ARRAY_
 const lay=()=>{const ph=W<820,rtl=document.documentElement.dir==='rtl';M.forEach(m=>{let w,h,cx=0,cy=0;const fit=(mw,mh)=>{const s=Math.min(mw/m.a,mh);w=s*m.a;h=s};
  if(m.k==='photo'){w=ph?W*1.12:W*1.04;h=ph?H*(m===M[0]?.72:.6):H*1.08;cy=ph?H*(m===M[0]?.12:.15):0}
  else if(m.k==='thing'){fit(ph?W*.86:W*.46,ph?H*.5:H*.74);cy=ph?H*.12:H*.01;cx=ph?0:W*.2*(rtl?-1:1)}
- else if(m.k==='name'){fit(W*(ph?.92:.72),H*(ph?.3:.36));cy=H*.14}
+ else if(m.k==='name'){fit(W*(ph?.92:.72),H*(ph?.2:.36));cy=H*(ph?.24:.14)}
  else{h=H*(ph?1.02:1.1);w=ph?W*1.5:h*1.15;cy=ph?0:-H*.03;cx=0}
  m.r=[cx,cy,w,h];if(m.k==='photo'){const r=w/h;m.u=m.a>r?[r/m.a,1,(1-r/m.a)*m.fx,0]:[1,m.a/r,0,(1-m.a/r)*.5];if(rtl&&m.img&&m.img.dataset.flip)m.u=[-m.u[0],m.u[1],m.u[2]+m.u[0],m.u[3]]}else m.u=[1,1,0,0];m.c=Math.sqrt(w*h/(cnt||1));m.f=m.k==='photo'?1:0;m.w=m.k==='name'?.12:0;if(m.k==='name')m.d=1});LX=ph?0:W*.15*(rtl&&M[0].img.dataset.flip?1:1)};
 const size=()=>{const w=S.clientWidth,h=S.clientHeight;if(w===W&&Math.abs(h-H)<2)return;W=w;H=h;D=Math.min(devicePixelRatio||1,W<820?2.5:1.75,cap);C.width=W*D;C.height=H*D;gl.viewport(0,0,C.width,C.height);
@@ -48,32 +58,24 @@ const size=()=>{const w=S.clientWidth,h=S.clientHeight;if(w===W&&Math.abs(h-H)<2
  gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,vr);gl.bufferData(gl.ARRAY_BUFFER,b,gl.STATIC_DRAW);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);word()};
 const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 let LX=0,ang=0,wang=0,pos=0,see=true,px=0,py=0,tx=0,ty=0,last=0,slow=0,lastT=0;
-const top=()=>F.getBoundingClientRect().top+scrollY,at=()=>Math.max(0,Math.min(N-1,(scrollY-top())/H));
 const plane=(m,al,zm)=>{if(al<.005||!m.ok)return;if(m.k==='name')zm=1;const u=Q.u;gl.useProgram(Q.p);gl.bindVertexArray(vq);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,m.t);gl.uniform1i(u.A,0);gl.uniform4fv(u.rA,m.r);gl.uniform4fv(u.uA,m.u);gl.uniform2f(u.res,W,H);gl.uniform2f(u.ptr,px,py);gl.uniform1f(u.al,al);gl.uniform1f(u.fA,m.f);gl.uniform1f(u.zm,zm);gl.uniform1f(u.dA,m.d);gl.uniform1f(u.kA,m.kk);gl.uniform2f(u.lp,LX,H*.5+10);gl.uniform1f(u.la,ang);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
-const draw=now=>{if(!see)return;const s=now/1000,want=at();/* slower phones: fewer pixels, same film */if(cap>1.3&&want>.3){if(ft&&now-ft<200){slow+=now-ft;if(++fr===30){if(slow/30>27){cap=cap>2?1.7:1.2;W=0;size()}fr=0;slow=0}}ft=now}pos+=(want-pos)*(Math.abs(want-pos)>3?1:.16);if(Math.abs(want-pos)<.0005)pos=want;
+const draw=now=>{if(!see)return;const s=now/1000;/* slower phones: fewer pixels, same film */if(cap>1.3&&pos>.3){if(ft&&now-ft<200){slow+=now-ft;if(++fr===30){if(slow/30>27){cap=cap>2?1.7:1.2;W=0;size()}fr=0;slow=0}}ft=now}
  if(now-last>2600){tx=Math.sin(s*.5)*.45;ty=Math.sin(s*.37)*.3+.1;wang=Math.sin(s*.75)*.3}else{wang=Math.max(-1.1,Math.min(1.1,Math.atan2(tx*W/2-LX,Math.max(60,H*.5-ty*H*.5))))}ang+=(wang-ang)*.07;px+=(tx-px)*.06;py+=(ty-py)*.06;
  const i=Math.min(N-2,Math.floor(pos)),f=pos-i,a=M[i],b=M[i+1],t=Math.max(0,Math.min(1,(f-.2)/.6)),same=a.k==='name'&&b.k==='name';
  gl.clearColor(.027,.016,.059,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
  S.style.setProperty('--g',(a.k==='photo'?1-f:0)+(b.k==='photo'?f:0));
  L.style.transform=`translateX(${LX}px) rotate(${(-ang*57.3).toFixed(1)}deg)`;L.style.opacity=(a.kk*(1-f)+b.kk*f).toFixed(2);
- const soft=m=>m.k==='name'?.9:1;
- plane(a,(1-sm(.16,.34,f))*soft(a)+(same?sm(.16,.34,f)*.9:0),1+.035*f+.012*Math.sin(s*.4));if(!same)plane(b,sm(.78,.94,f)*soft(b),1.03-.03*f+.012*Math.sin(s*.4));
- if((t>0&&t<1)||a.w&&f<.3||b.w&&f>.7){const u=P.u;gl.useProgram(P.p);gl.bindVertexArray(va);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,a.t);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,b.t);gl.uniform1i(u.A,0);gl.uniform1i(u.B,1);gl.uniform4fv(u.rA,a.r);gl.uniform4fv(u.rB,b.r);gl.uniform4fv(u.uA,a.u);gl.uniform4fv(u.uB,b.u);gl.uniform2f(u.res,W,H);gl.uniform2f(u.ptr,px,py);gl.uniform1f(u.dA,a.d);gl.uniform1f(u.dB,b.d);gl.uniform1f(u.kA,a.kk);gl.uniform1f(u.kB,b.kk);gl.uniform2f(u.lp,LX,H*.5+10);gl.uniform1f(u.la,ang);gl.uniform1f(u.t,same?0:t);gl.uniform1f(u.time,s);gl.uniform1f(u.dpr,D);gl.uniform1f(u.fA,a.f);gl.uniform1f(u.fB,b.f);gl.uniform1f(u.cA,a.c);gl.uniform1f(u.cB,b.c);gl.uniform1f(u.wA,a.w);gl.uniform1f(u.wB,b.w);gl.drawArrays(gl.POINTS,0,cnt)}
+ const soft=m=>1;
+ plane(a,(1-sm(.16,.34,f))*soft(a)+(same?sm(.16,.34,f):0),1+.035*f+.012*Math.sin(s*.4));if(!same)plane(b,sm(.78,.94,f)*soft(b),1.03-.03*f+.012*Math.sin(s*.4));
+ if(t>0&&t<1&&!same){const u=P.u;gl.useProgram(P.p);gl.bindVertexArray(va);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,a.t);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,b.t);gl.uniform1i(u.A,0);gl.uniform1i(u.B,1);gl.uniform4fv(u.rA,a.r);gl.uniform4fv(u.rB,b.r);gl.uniform4fv(u.uA,a.u);gl.uniform4fv(u.uB,b.u);gl.uniform2f(u.res,W,H);gl.uniform2f(u.ptr,px,py);gl.uniform1f(u.dA,a.d);gl.uniform1f(u.dB,b.d);gl.uniform1f(u.kA,a.kk);gl.uniform1f(u.kB,b.kk);gl.uniform2f(u.lp,LX,H*.5+10);gl.uniform1f(u.la,ang);gl.uniform1f(u.t,same?0:t);gl.uniform1f(u.time,s);gl.uniform1f(u.dpr,D);gl.uniform1f(u.fA,a.f);gl.uniform1f(u.fB,b.f);gl.uniform1f(u.cA,a.c);gl.uniform1f(u.cB,b.c);gl.uniform1f(u.wA,a.w);gl.uniform1f(u.wB,b.w);gl.drawArrays(gl.POINTS,0,cnt)}
  B.forEach((e,j)=>{const d=Math.abs(pos-j),o=1-sm(.12,.36,d);e.style.opacity=o;e.style.visibility=o<.02?'hidden':'visible'});
  const n=Math.round(pos);for(let j=n;j<Math.min(N,n+3);j++)load(M[j]);
  requestAnimationFrame(draw)};
-/* travel: one tap plays the night, a swipe takes over, a tap moves on */
-let auto=false,mv=0,tm=0,touch=false;const stop=()=>{auto=false;mv++;clearTimeout(tm)};
-const go=async(i,keep)=>{clearTimeout(tm);const id=++mv;i=Math.max(0,Math.min(N-1,i));if(M[i].img)await Promise.race([load(M[i]),new Promise(r=>setTimeout(r,4000))]);if(id!==mv)return;const y0=scrollY,y1=top()+i*H,dur=Math.max(500,Math.min(2000,Math.abs(y1-y0)/H*1900)),t0=performance.now();
- const f=n=>{if(id!==mv)return;const k=Math.min(1,(n-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;scrollTo({top:y0+(y1-y0)*e,behavior:'instant'});if(k<1)requestAnimationFrame(f);else if(keep&&auto&&i<N-1)tm=setTimeout(()=>go(i+1,true),2000);else auto=false};requestAnimationFrame(f)};
-film.go=go;film.redraw=()=>{word()};film.play=()=>{auto=true;go(1,true)};
-$('#start').onclick=()=>{who.blur();word();film.play()};who.oninput=()=>{clearTimeout(who.z);who.z=setTimeout(word,250)};who.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#start').click()}e.stopPropagation()};
-S.addEventListener('click',e=>{if(e.target.closest('a,button,input'))return;const i=Math.round(at());if(i>0&&i<N-1){auto=true;go(i+1,true)}});
-addEventListener('wheel',stop,{passive:true});addEventListener('touchmove',stop,{passive:true});addEventListener('touchstart',()=>touch=true,{passive:true});addEventListener('touchend',()=>{touch=false;rest()},{passive:true});
-addEventListener('keydown',e=>{const i=Math.round(at()),r=S.getBoundingClientRect();if(Math.abs(r.top)>4||document.querySelector('dialog[open]'))return;if((e.key==='ArrowDown'||e.key==='PageDown'||e.key===' ')&&i<N-1&&!e.target.closest('a,button,input')){e.preventDefault();stop();go(i+1)}else if((e.key==='ArrowUp'||e.key==='PageUp')&&i>0){e.preventDefault();stop();go(i-1)}});
-/* never leave anyone halfway between two memories */
-let rt=0;const rest=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(auto||touch)return;const p=at(),i=Math.round(p),r=S.getBoundingClientRect();if(Math.abs(r.top)<3&&Math.abs(p-i)>.02&&p<N-1.02)go(i)},260)};addEventListener('scroll',()=>{if(!auto)rest()},{passive:true});
-const aim=e=>{const r=S.getBoundingClientRect();tx=(e.clientX-r.left)/W*2-1;ty=1-(e.clientY-r.top)/H*2;last=performance.now()};S.addEventListener('pointermove',aim,{passive:true});S.addEventListener('pointerdown',aim,{passive:true});
+/* travel: the light carries us from where we are to the step that was asked for */
+let mv=0;move=async i=>{const id=++mv;if(M[i].img)await Promise.race([load(M[i]),new Promise(r=>setTimeout(r,4000))]);if(id!==mv)return;const a=pos,d=Math.abs(i-a),dur=d<.7?900:1500,t0=performance.now();const f=n=>{if(id!==mv)return;const k=Math.min(1,Math.max(0,(n-t0)/dur)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;pos=a+(i-a)*e;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+film.redraw=()=>{label();word()};who.oninput=()=>{clearTimeout(who.z);who.z=setTimeout(word,250)};
+addEventListener('load',async()=>{for(const m of M)if(m.img)await load(m)});
+const aim=e=>{if(e.target.closest('button'))return;const r=S.getBoundingClientRect();tx=(e.clientX-r.left)/W*2-1;ty=1-(e.clientY-r.top)/H*2;last=performance.now()};S.addEventListener('pointermove',aim,{passive:true});S.addEventListener('pointerdown',aim,{passive:true});
 new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!see){see=true;requestAnimationFrame(draw)}see=v}).observe(S);
 C.addEventListener('webglcontextlost',e=>{e.preventDefault();location.reload()});
 addEventListener('resize',size);size();(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>word());document.fonts&&document.fonts.load('700 100px Poppins').then(word).catch(()=>{});requestAnimationFrame(draw);
