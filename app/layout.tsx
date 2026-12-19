@@ -14,16 +14,16 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: 'LAMP Event Solution',
+  title: 'LAMP Event',
   description: 'Creative event solutions.',
   openGraph: {
-    title: 'LAMP Event Solution',
+    title: 'LAMP Event',
     description: 'Creative event solutions.',
     url: 'https://lampevent.com',
-    siteName: 'LAMP Event Solution',
+    siteName: 'LAMP Event',
     images: [
       {
-        url: '/lamp.png',
+        url: 'https://lampevent.com/site/og-home-1.jpg',
         width: 1200,
         height: 630,
       },
