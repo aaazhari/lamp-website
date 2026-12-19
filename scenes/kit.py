@@ -1,7 +1,7 @@
 import bpy,sys,math,random
 from mathutils import Vector
 A=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:]
-name=A[0];Q=A[1] if len(A)>1 else 'lo'
+name=A[0];PORT=float(A[2]) if len(A)>2 else 0;Q=A[1] if len(A)>1 else 'lo'
 bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;C=bpy.context.collection
 S.render.engine='CYCLES';S.cycles.device='CPU';S.cycles.use_denoising=True;S.cycles.denoiser='OPENIMAGEDENOISE';S.cycles.max_bounces=8;S.cycles.transmission_bounces=8;S.cycles.caustics_reflective=False;S.cycles.caustics_refractive=False
 S.cycles.samples={'lo':20,'hi':20}[Q];S.cycles.use_adaptive_sampling=True;S.cycles.adaptive_threshold=.04;S.cycles.sample_clamp_indirect=6
@@ -54,6 +54,7 @@ def spot(x,y,z,tx,ty,tz,e,c=(1,.82,.55),ang=40,bl=.6,r=.15):
     d=bpy.data.lights.new('s','SPOT');d.energy=e;d.color=c;d.spot_size=math.radians(ang);d.spot_blend=bl;d.shadow_soft_size=r;o=bpy.data.objects.new('s',d);C.objects.link(o);o.location=(x,y,z);o.rotation_euler=(Vector((tx,ty,tz))-o.location).to_track_quat('-Z','Y').to_euler();return o
 def cam(x,y,z,tx,ty,tz,lens=50,f=None,st=2.8,shx=0,shy=0):
     d=bpy.data.cameras.new('c');d.lens=lens;d.shift_x=shx;d.shift_y=shy;o=bpy.data.objects.new('c',d);C.objects.link(o);o.location=(x,y,z);o.rotation_euler=(Vector((tx,ty,tz))-o.location).to_track_quat('-Z','Y').to_euler();S.camera=o
+    if PORT:d.sensor_fit='HORIZONTAL';d.lens=lens*PORT;d.shift_x=0
     if f:d.dof.use_dof=True;d.dof.focus_distance=f;d.dof.aperture_fstop=st
     return o
 def card(path,x,y,z,h,px=.5,pz=0,em=.35,hue=.5,sat=1,val=1,flip=False,rz=0,rough=.5,tint=None):
@@ -72,7 +73,8 @@ def haze(d=.02,c=(1,1,1),size=40,z=8,an=.5):
     M=bpy.data.materials.new('v');M.use_nodes=True;N=M.node_tree.nodes;N.clear();v=N.new('ShaderNodeVolumeScatter');v.inputs['Density'].default_value=d;v.inputs['Color'].default_value=(*c,1);v.inputs['Anisotropy'].default_value=an;o=N.new('ShaderNodeOutputMaterial');M.node_tree.links.new(v.outputs[0],o.inputs['Volume']);b=box(0,0,z/2,size,size,z,M);return b
 def shoot(wh=None):
     if wh:S.render.resolution_x,S.render.resolution_y=wh
-    S.render.image_settings.file_format='PNG';S.render.filepath=f'/home/claude/r/{name}_{Q}.png';bpy.ops.render.render(write_still=True)
+    if PORT:S.render.resolution_x,S.render.resolution_y=(900,1500)
+    S.render.image_settings.file_format='PNG';S.render.filepath=f'/home/claude/r/{name}{"P" if PORT else ""}_{Q}.png';bpy.ops.render.render(write_still=True)
 
 def glow(x,z,r,c,es,y=6):
     bpy.ops.mesh.primitive_plane_add(size=2*r,location=(x,y,z),rotation=(math.pi/2,0,0));o=bpy.context.object;M=bpy.data.materials.new('g');M.use_nodes=True;N=M.node_tree.nodes;L=M.node_tree.links;N.clear();t=N.new('ShaderNodeTexCoord');mp=N.new('ShaderNodeMapping');mp.inputs['Scale'].default_value=(1/r,1/r,1/r);g=N.new('ShaderNodeTexGradient');g.gradient_type='QUADRATIC_SPHERE';e=N.new('ShaderNodeEmission');e.inputs[0].default_value=(*c,1);mu=N.new('ShaderNodeMath');mu.operation='MULTIPLY';mu.inputs[1].default_value=es;tr=N.new('ShaderNodeBsdfTransparent');ad=N.new('ShaderNodeAddShader');u=N.new('ShaderNodeOutputMaterial');L.new(t.outputs['Object'],mp.inputs[0]);L.new(mp.outputs[0],g.inputs[0]);L.new(g.outputs[0],mu.inputs[0]);L.new(mu.outputs[0],e.inputs[1]);L.new(e.outputs[0],ad.inputs[0]);L.new(tr.outputs[0],ad.inputs[1]);L.new(ad.outputs[0],u.inputs[0]);o.data.materials.append(M);return o
