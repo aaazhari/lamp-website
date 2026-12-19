@@ -118,6 +118,7 @@ h1{font-size:clamp(46px,7vw,96px)}
 
 <style>
 #gifts{background:#DCCFBE;color:#1b2340;padding-block:clamp(80px,9vw,130px)}#gifts .d{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:40px clamp(40px,6vw,90px);align-items:center}
+.won{margin-top:clamp(40px,5vw,70px);display:flex;flex-wrap:wrap;gap:22px 44px;align-items:center}.won h3{font-weight:700;font-size:clamp(32px,4.6vw,62px);line-height:1.1;letter-spacing:-.025em;text-wrap:balance}[dir=rtl] .won h3{letter-spacing:0;line-height:1.4}#gifts .won .btn{background:#1b2340;color:#fff}
 #gifts dl{margin:0;display:grid;gap:30px}#gifts dt{font-weight:600;font-size:18px}#gifts dd{margin:4px 0 0;font-weight:700;font-size:clamp(32px,4.6vw,62px);line-height:1.1;letter-spacing:-.025em;text-wrap:balance}[dir=rtl] #gifts dd{letter-spacing:0;line-height:1.4}
 #door{position:relative;justify-self:center;width:min(420px,100%);aspect-ratio:464/760;padding:0;border:0;background:#cfc4b3 url(/site/home/door.webp) 50%/cover;overflow:hidden;cursor:pointer;border-radius:4px}#door video{width:100%;height:100%;object-fit:cover;display:block}
 #door span{position:absolute;left:50%;bottom:24px;translate:-50% 0;white-space:nowrap;background:#fff;color:#1b2340;font:700 18px/1 var(--f);padding:18px 28px;border-radius:6px;transition:opacity .3s}#door.o span{opacity:0}
@@ -126,7 +127,8 @@ h1{font-size:clamp(46px,7vw,96px)}
 </style>
 <section id="gifts"><div class="w d"><dl><div><dt data-ar="طلبوا">They asked for</dt><dd data-ar="هدية لبيت جديد.">a gift for a new home.</dd></div><div><dt data-ar="فصنعنا لهم">We made them</dt><dd data-ar="الباب.">the front door.</dd></div></dl>
 <button id="door" type="button"><video muted playsinline preload="metadata" poster="/site/home/door.webp" src="/site/home/door.mp4"></video><span data-ar="افتح الباب">Open the door</span></button></div>
-<ul class="box" tabindex="0" aria-label="More gifts"><li><img loading="lazy" src="/site/home/g-sun1.webp" alt="Sun Cola blue travel case gift, closed"></li><li><img loading="lazy" src="/site/home/g-sun2.webp" alt="Sun Cola travel case gift, open with its pieces"></li><li><img loading="lazy" src="/site/home/g-wood.webp" alt="Orange lined box with engraved wood pieces"></li><li><img loading="lazy" src="/site/home/g-wafy.webp" alt="Wafy welcome box in purple"></li><li><img loading="lazy" src="/site/home/g-evc.webp" alt="EVC welcome box with mug and notebook"></li></ul></section>
+<ul class="box" tabindex="0" aria-label="More gifts"><li><img loading="lazy" src="/site/home/g-sun1.webp" alt="Sun Cola blue travel case gift, closed"></li><li><img loading="lazy" src="/site/home/g-sun2.webp" alt="Sun Cola travel case gift, open with its pieces"></li><li><img loading="lazy" src="/site/home/g-box.webp" alt="Dark box lined in orange, holding engraved wood and crystal pieces"></li><li><img loading="lazy" src="/site/home/g-wafy.webp" alt="Wafy welcome box in purple"></li><li><img loading="lazy" src="/site/home/g-evc.webp" alt="EVC welcome box with mug and notebook"></li></ul>
+<div class="w won"><h3 data-ar="أجمل الهدايا تُربح.">The best gifts are won.</h3><a class="btn" href="/play#win" data-ar="العب لتفتحها">Play to open one</a></div></section>
 
 <style>
 #go{position:relative;min-height:min(820px,92svh);display:flex;align-items:flex-end;background:#0b1017 url(/site/home/w-car.webp) 62% 50%/cover}#go::before{content:"";position:absolute;inset:0;background:linear-gradient(#0000 35%,#05080dd9)}#go .w{position:relative;padding-block:60px}#go h2{max-width:12ch}
