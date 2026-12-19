@@ -46,7 +46,7 @@ const WALLZ=2.3, PV=0.9, OV=0.06;
 const LS=(k,v)=>{try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k,JSON.stringify(v)); }catch(e){return null;}};
 let st, team=null, rival=null, best=LS('rally_best')||0, firstEver=!LS('rally_played');
 const crowd=[]; for(let i=0;i<260;i++) crowd.push({x:Math.random()*W,y:rand(150,250),c:['#FFB020','#22D3EE','#ffffff','#FF5A7A','#8B9DFF'][i%5],ph:Math.random()*6});
-function fresh(){ return {mode:'play',t:0,time:60,score:0,rally:0,maxRally:0,lost:0,cheer:.12,cheerShown:.12,
+function fresh(){ return {mode:'play',t:0,lv:LP.level,hits:0,score:0,rally:0,maxRally:0,lost:0,cheer:0,cheerShown:0,
   ball:null,phase:'wait',waitT:1.0,flight:null,player:{u:0,swing:0,dive:0},opp:{u:0,swing:0,dive:0},
   pops:[],parts:[],wallFlash:{l:0,r:0},chamReveal:0,returns:0,tutorial:firstEver?3:1,shake:0,
   live:{a:3,b:3,next:9,banner:0},serveCount:0, inputLock:0}; }
@@ -68,8 +68,10 @@ function flightPos(f,k){ let U=lerp(f.u0,f.Ut,k), wall=0; if(U>1){U=2-U;wall=1;}
   return {u:U,v,z,wall}; }
 
 function incomingType(){ if(st.serveCount===0 && st.rally===0 && st.returns<2) return 'normal';
-  const r=Math.random(); if(st.rally>=1 && r<.22) return 'lob'; if(r<.52) return 'glass'; return 'normal'; }
-function baseDur(){ return Math.max(.8, 1.32 - st.rally*.03 - (60-st.time)*.004); }
+  const r=Math.random(), g_=.3+.25*hard(); if(st.rally>=1 && r<.22) return 'lob'; if(r<.22+g_) return 'glass'; return 'normal'; }
+const HITS=10, hard=()=>1-Math.exp(-(st.lv-1)/7);
+function baseDur(){ return Math.max(.62, 1.32 - .5*hard() - Math.min(12,st.rally)*.012); }
+const goodWin=()=>Math.max(.15,.26-.08*hard()-Math.min(12,st.rally)*.003);
 
 function sendIncoming(type){
   type=type||incomingType();
@@ -97,19 +99,21 @@ function sendReturn(target,kind){
 function addScore(n){ st.score+=n; }
 function pop(text,x,y,size=30,fill='#fff'){ st.pops.push({text,x,y,size,fill,t:0}); }
 function burst(x,y,col,n=14,spd=220){ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, s=rand(.3,1)*spd; st.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:rand(.4,.8),t:0,col,r:rand(2,4.5)}); } }
-function cheerUp(amount){ st.cheer += (.95-st.cheer)*amount; }
+function cheerUp(){}
+function hit(){ st.hits++; st.cheer=st.hits/HITS; if(st.hits<HITS) return; st.lv++; st.hits=0; st.cheer=0; addScore(300); if(st.lost>0) st.lost--; LP.up(st.lv);
+  pop((S.lang()==='ar'?'المستوى ':'LEVEL ')+st.lv,CX,400,52,'#E6FF2E'); pop('+300',CX,446,30); burst(CX,400,'#E6FF2E',40,380); S.sfx('cheer'); S.haptic('success'); st.live.banner=2.2; st.live.a++; if(st.live.a>=6){ st.live.a=1; st.live.b=Math.floor(Math.random()*3); } }
 function mult(){ return Math.min(4, 1+Math.floor(st.rally/3)*.5); }
 
 function judgeSwipe(dx,dy){
   if(st.mode!=='play' || st.phase!=='in' || st.inputLock>0) return;
   const f=st.flight, tLeft=(f.dur-f.t);
-  const good=Math.max(.17,.26-st.rally*.005), perfect=.085;
+  const good=goodWin(), perfect=.085;
   if(tLeft>good+.14) return;                // way early: ignore (no punishment)
   if(tLeft>good){ st.inputLock=.25; pop(L().early,CX,560,24,'#ffd0d0'); return; }
   const err=Math.abs(tLeft); const isPerfect=err<=perfect;
   const len=Math.hypot(dx,dy)||1, up=dy<0 && -dy>Math.abs(dx)*1.1;
   const ph=P(st.player.u,PV,1.2);
-  st.rally++; st.returns++; st.maxRally=Math.max(st.maxRally,st.rally); st.tutorial=Math.max(0,st.tutorial-1); S.hideHand(); st.showHandAt=false;
+  st.rally++; st.returns++; hit(); st.maxRally=Math.max(st.maxRally,st.rally); st.tutorial=Math.max(0,st.tutorial-1); S.hideHand(); st.showHandAt=false;
   let target=clamp((dx/len)*1.25 + rand(-.08,.08), -.85, .85);
   if(f.lob && up){ // SMASH
     const pts=Math.round((isPerfect?80:50)*mult()); addScore(pts); cheerUp(.15);
@@ -128,13 +132,13 @@ function judgeSwipe(dx,dy){
 function pointWon(){ st.phase='dead'; st.waitT=1.3; const pts=Math.round(100*mult()); addScore(pts); cheerUp(.12);
   pop(L().winner,CX,420,46,'#FFE14D'); pop('+'+pts,CX,462,30); burst(CX,300,TEAMS[team.key].col,40,380); S.sfx('cheer'); S.haptic('success');
   st.live.banner=2.2; st.rally=0; st.serveCount++; }
-function pointLost(){ st.phase='dead'; st.waitT=1.3; st.lost++; st.rally=0; st.serveCount++; st.cheer=Math.max(.05,st.cheer-.015);
+function pointLost(){ st.phase='dead'; st.waitT=1.3; st.lost++; st.rally=0; st.serveCount++; 
   pop(L().missed,CX,560,36,'#FF8A8A'); S.sfx('miss'); S.haptic('fail'); st.shake=.2;
   if(st.lost>=3){ st.waitT=1.0; st.ending=L().out; } }
 
 // ---------- live match simulation ----------
 function tickLive(dt){ const lv=st.live; lv.next-=dt; if(lv.banner>0) lv.banner-=dt;
-  if(lv.next<=0){ lv.next=rand(9,14); const ourChance=.45+st.cheer*.35; if(Math.random()<ourChance) lv.a++; else lv.b++; if(lv.a>=6||lv.b>=6){ lv.a=Math.min(lv.a,6); lv.b=Math.min(lv.b,6); if(lv.a===6&&lv.b===6){lv.a=5;lv.b=5;} } } }
+  if(lv.next<=0){ lv.next=rand(14,20); if(Math.random()<.5) lv.b++; if(lv.a>=6||lv.b>=6){ lv.a=Math.min(lv.a,6); lv.b=Math.min(lv.b,6); if(lv.a===6&&lv.b===6){lv.a=5;lv.b=5;} } } }
 
 // ---------- input ----------
 let ptr=null;
@@ -162,8 +166,7 @@ function update(dt){
 
   if(st.mode==='attract'){ op.u=Math.sin(st.t*.8)*.4; pl.u=Math.sin(st.t*.8+2)*.4; return; }
   if(st.mode!=='play') return;
-  if(!st.ending){ st.time-=dt; tickLive(dt); }
-  if(st.time<=0 && !st.ending){ st.time=0; st.ending=L().over; st.phase='dead'; st.waitT=1.0; S.sfx('whistle'); }
+  if(!st.ending) tickLive(dt);
 
   const f=st.flight;
   if(st.phase==='wait' || st.phase==='dead'){
@@ -179,7 +182,7 @@ function update(dt){
       // player glides to the hit spot
       const need=Math.max(.15,(f.dur*.85-f.t)); pl.u += (f.u1-pl.u)*Math.min(1,dt/need*1.2);
       if(st.tutorial>0 && st.showHandAt && f.t>f.dur*.45){ const h=P(f.u1,PV,0); const sp=toScreen(h.x,h.y+40); S.hand(sp.x,sp.y); st.showHandAt=false; }
-      const good=Math.max(.17,.26-st.rally*.005);
+      const good=goodWin();
       if(f.t>f.dur+good){ // missed: ball runs on past the player
         const pos=flightPos(f,1); st.flight=mkFlight({u0:pos.u,v0:PV,u1:clamp(pos.u*1.2,-.95,.95),v1:1.12,bf:.3,h0:pos.z,a1:.3,hEnd:.2,a2:.2,dur:.35}); st.flight.dir='gone';
         S.hideHand(); pointLost();
@@ -279,7 +282,7 @@ function drawBall(b){ const p=P(b.u,b.v,b.z); const r=8*p.s*(1+b.z*.06);
 function drawTiming(){
   const f=st.flight; if(!f || f.dir!=='in' || st.mode!=='play') return;
   const k=f.t/f.dur; if(k<.35) return;
-  const tgt=P(f.u1,PV,0), tLeft=f.dur-f.t, good=Math.max(.17,.26-st.rally*.005);
+  const tgt=P(f.u1,PV,0), tLeft=f.dur-f.t, good=goodWin();
   const inWin=Math.abs(tLeft)<=good;
   const R=26+Math.max(0,tLeft)*95;
   g.save(); g.lineWidth=4; g.strokeStyle= inWin ? '#7CFFB2' : 'rgba(255,255,255,.85)'; g.globalAlpha=Math.min(1,(k-.35)*4);
@@ -325,8 +328,7 @@ function drawMascot(m,v,isPlayer){
 function teamName(t){ return t? L()[t.key] : ''; }
 function drawHUD(){
   if(st.mode==='attract') return;
-  const m=Math.floor(st.time/60), s=Math.ceil(st.time%60)===60?0:Math.ceil(st.time%60);
-  S.hud(g,{score:st.score,best,timeLabel:`${Math.max(0,Math.ceil(st.time))}s`,accent:'#E6FF2E'});
+  S.hud(g,{score:st.score,best,timeLabel:(S.lang()==='ar'?'م ':'LV ')+st.lv,accent:'#E6FF2E'});
   // points left
   for(let i=0;i<3;i++){ const x=W-36-i*22, y=78; g.fillStyle= i < 3-st.lost ? '#E6FF2E' : 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(x,y,7,0,Math.PI*2); g.fill(); }
   // live match card
@@ -351,9 +353,9 @@ function drawHUD(){
   const bx=90, bw=W-90-90, by=880; g.fillStyle='rgba(255,255,255,.12)'; S.rr(g,bx,by,bw,22,11); g.fill();
   const fillW=Math.max(22,bw*st.cheerShown); const bg=g.createLinearGradient(bx,0,bx+bw,0); bg.addColorStop(0,T.col2); bg.addColorStop(1,T.col);
   g.fillStyle=bg; S.rr(g,bx,by,fillW,22,11); g.fill();
-  g.direction='ltr'; g.textAlign='right'; g.fillStyle='#fff'; g.font='800 20px Poppins'; g.fillText(Math.round(st.cheerShown*100)+'%', W-28, 898);
+  g.direction='ltr'; g.textAlign='right'; g.fillStyle='#fff'; g.font='800 20px Poppins'; g.fillText(st.hits+'/'+HITS, W-28, 898);
   g.font='600 11px Poppins,"Noto Kufi Arabic"'; g.fillStyle='rgba(255,255,255,.6)'; g.textAlign=ar?'right':'left'; g.direction=ar?'rtl':'ltr';
-  g.fillText(ar?'🔒 ١٠٠٪ = الإرسال الأخير — يُفتح عندما يلعب الجميع':'🔒 100% = the final serve — unlocks when everyone has played', ar? W-90: 90, 920);
+  g.fillText(ar?`${HITS-st.hits} ضربات إلى المستوى ${st.lv+1}`:`${HITS-st.hits} returns to level ${st.lv+1}`, ar? W-90: 90, 920);
   g.restore();
 }
 function drawEmblem(T,x,y,r){ g.save(); g.translate(x,y); g.fillStyle=T.col; g.beginPath(); g.arc(0,0,r,0,Math.PI*2); g.fill(); g.fillStyle='#0b1636';
@@ -377,24 +379,24 @@ function pickTeam(){ return new Promise(res=>{
 
 async function begin(){
   if(S.runsLeft(GAME)<=0){ S.cta(GAME,{onAgain:begin}); return; }
-  await pickTeam();
+  const tm=LS('rally_team'); if(tm&&TEAMS[tm]){ team=TEAMS[tm]; rival=tm==='F'?TEAMS.Sh:TEAMS.F; } else { await pickTeam(); LS('rally_team',team.key); }
   S.useRun(GAME);
-  st=fresh(); placeCham(); cham.found=false; st.mode='play'; st.phase='wait'; st.waitT=1.1;
-  pop(L().go,CX,470,54,'#E6FF2E'); S.sfx('whistle');
+  st=fresh(); placeCham(); cham.found=false; st.mode='play'; st.phase='wait'; st.waitT=1.1; LP.up(st.lv); if(st.lv>1) st.tutorial=0;
+  pop(st.lv>1?(S.lang()==='ar'?'المستوى ':'LEVEL ')+st.lv:L().go,CX,470,54,'#E6FF2E'); S.sfx('whistle');
 }
 async function finish(){
   st.mode='over'; S.hideHand();
   if(st.score>best){ best=st.score; LS('rally_best',best); }
   LS('rally_played',1); firstEver=false;
-  const pct=Math.round(st.cheer*100);
-  await S.end({score:st.score,best,hookTitle:L().endTitle,near:L().endNear(teamName(team),pct),hookLine:L().endLine,
+  const lf=HITS-st.hits;
+  await S.end({score:st.score,best,hookTitle:L().endTitle,near:S.lang()==='ar'?`${lf} ضربات إلى المستوى ${st.lv+1}`:`${lf} return${lf===1?'':'s'} to level ${st.lv+1}`,hookLine:L().endLine,
     lockedTiles:L().tiles.map(label=>({icon:'lock',label}))});
   const player=await S.nameSheet();
   await S.record(GAME,{mode:'rank',score:st.score,player});
   S.cta(GAME,{onAgain:begin});
 }
 
-window.addEventListener('lp-lang',()=>{});
+LP.state=()=>({score:st.score,level:st.lv});
 (async()=>{ await S.boot({}); S.start({game:GAME,title:()=>L().title,hook:()=>L().hook,onPlay:begin}); })();
 
 // test hook for headless checks

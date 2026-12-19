@@ -1,5 +1,5 @@
 /* Crane Call, LAMP Play website demo. One tap drops the container on the gold bay.
-   Twelve containers fill a ship, the ship sails, and the next one is faster. Three misses end the run. */
+   Four containers are a level, three levels fill a ship. It never ends: each ship is quicker and mixes the tricks. Three misses end the run; a full ship gives a heart back. */
 (function(){
 'use strict';
 var S=window.Shell, AR=window.LP_AR, cv=document.getElementById('c'), g=cv.getContext('2d'), T=Math.PI*2;
@@ -20,6 +20,12 @@ var RUNS=[
  {v:135,tol:21,shrink:1,n:['IT SHRINKS','الموقع يضيق']},
  {v:105,tol:15,swing:1,n:['IT SWINGS','تتأرجح']},
  {v:150,tol:13,jack:1,n:['GOLDEN CONTAINER ×3','حاوية ذهبية ×3']}];
+var MODS=[{pause:1},{surge:1},{drift:26},{fog:1},{decoy:1},{shrink:1},{swing:1}],MADE={};
+function rng(n){ return function(){ n=(n*16807)%2147483647; return n/2147483647; }; }
+function spec(ship,run){ if(!ship) return RUNS[run]; var k=ship*12+run; if(MADE[k]) return MADE[k]; var q=rng(ship*97+13),bag=MODS.slice(),i,j,t; for(i=0;i<run+20;i++) q(); q=rng(ship*97+13+run*7919); q(); q();
+  var a=MODS[(run+ship*3)%7], b=ship>1&&q()<Math.min(.75,.2+ship*.1)?MODS[Math.floor(q()*7)]:null, r={v:128+q()*16,tol:Math.max(12,16.5-ship*.45)};
+  [a,b].forEach(function(m){ if(m) for(var x in m) r[x]=m[x]; }); if(r.surge&&r.pause) r.pause=0; if(r.swing&&r.surge) r.surge=0; if(r.shrink) r.tol+=6; if(r.drift) r.tol+=3; if(r.swing) r.v=108; if(run===11){ r.jack=1; } return MADE[k]=r; }
+var LV=function(){ return G.ship*3+Math.floor(Math.min(11,G.run)/4)+1; };
 var ORDER=[1,2,0,3,1,2,3,0,2,1,0,3];           // which column each container goes to
 var G;
 function fresh(){ return {on:0,t:0,run:0,ship:0,score:0,hearts:3,combo:0,best:0,landed:[],st:'in',stT:0,pops:[],parts:[],shake:0,shipX:0,tx:0,dir:1,drop:null,fake:null,heads:[0,0,0,0],banner:null,handT:0,passes:0,wait:0}; }
@@ -27,8 +33,8 @@ G=fresh();
 function fit(){ DPR=Math.min(2,devicePixelRatio||1); VW=innerWidth; VH=innerHeight; K=Math.min(VW/390,VH/600); if(VW/K>W*1.0){} H=VH/K; OX=(VW/K-W)/2; cv.width=Math.round(VW*DPR); cv.height=Math.round(VH*DPR); bg=null; }
 addEventListener('resize',fit); fit();
 var boomY=function(){ return H*.205; }, hangY=function(){ return boomY()+74; }, deckY=function(){ return H*.715; }, seaY=function(){ return H*.765; };
-var R=function(){ return RUNS[G.run]; }, sp=function(){ return Math.pow(1.17,G.ship); };
-var colX=function(c){ return 78+c*(CW+GAP); }, shipOff=function(){ var r=R(),o=G.shipX; if(G.st==='play'||G.st==='fall'){ var d=(r.drift||0)+(G.ship?Math.min(18,G.ship*9):0); o+=Math.sin(G.t*1.25)*d*ease(G.stT0/1.2); } return o; };
+var R=function(){ return spec(G.ship,G.run); }, sp=function(){ return 1+.75*(1-Math.exp(-G.ship/4)); };
+var colX=function(c){ return 78+c*(CW+GAP); }, shipOff=function(){ var r=R(),o=G.shipX; if(G.st==='play'||G.st==='fall'){ var d=Math.max(r.drift||0,Math.min(8,G.ship*3)); o+=Math.sin(G.t*1.25)*d*ease(G.stT0/1.2); } return o; };
 var bay=function(){ return ORDER[G.run]; }, tierY=function(n){ return deckY()-CH*(n+1); };
 var tol=function(){ var r=R(); return r.shrink?Math.max(8,r.tol*(1-.62*((G.t*.42)%1))):r.tol; };
 function pop(x,y,t,c,s){ G.pops.push({x:x,y:y,t:t,c:c||'#fff',s:s||24,a:0}); }
@@ -36,8 +42,8 @@ function burst(x,y,c,n,v){ for(var i=0;i<n;i++){ var a=Math.random()*T,q=v*(.4+M
 function splash(x){ for(var i=0;i<26;i++) G.parts.push({x:x+(Math.random()-.5)*40,y:seaY()+8,vx:(Math.random()-.5)*150,vy:-120-Math.random()*240,a:0,l:.9,c:i%3?'#bfeaf5':'#7fc9dd',r:2+Math.random()*3}); }
 function next(){ var r=R(); G.st='play'; G.stT0=0; G.passes=0; G.dir=1; G.tx=-40; G.drop=null; G.fake=null; G.hold=0; G.paused=0; G.sw=0;
   if(r.decoy){ var b=bay(); G.fake={c:(b+2)%COLS,a:1}; }
-  if(r.n) G.banner={t:0,x:r.n[AR?1:0]}; if(r.jack) S.sfx('levelup'); }
-function start(){ G=fresh(); G.on=1; G.shipX=430; G.st='arrive'; G.stT=0; S.sfx('click'); }
+  if(r.n&&!(G.banner&&G.banner.t<.9)) G.banner={t:0,x:r.n[AR?1:0]}; if(r.jack) S.sfx('levelup'); }
+function start(){ G=fresh(); G.on=1; var l=LP.level-1; G.ship=Math.floor(l/3); G.run=(l%3)*4; for(var i=0;i<G.run;i++) G.landed.push({c:ORDER[i],n:G.heads[ORDER[i]]++,k:COL[(i+G.ship)%5],a:9}); LP.up(LV()); G.banner={t:-1.1,x:L('LEVEL '+LV(),'المستوى '+LV())}; G.shipX=430; G.st='arrive'; G.stT=0; S.sfx('click'); }
 function hookX(){ var r=R(),x=G.tx; if(r.swing||G.ship>1&&G.run>3) x+=Math.sin(G.t*3.1)*(r.swing?26:9); return x; }
 function tap(){
   if(!G.on||G.st!=='play'||G.stT0<.25) return;
@@ -57,7 +63,8 @@ function land(){ var d=G.drop,r=R(),want=colX(bay())+shipOff(),off=d.x-want,ok=M
     pop(want,tierY(G.heads[bay()]-1)-16,(perf?L('PERFECT ','مثالي '):'')+(AR?'\u200e':'')+'+'+pts,perf?'#FFC93C':'#fff',perf?25:21);
     burst(want,tierY(G.heads[bay()]-1)+CH,perf?'#FFC93C':'#FFF0D8',perf?26:12,perf?190:110); G.shake=perf?5:3; S.haptic(perf?'combo':'light');
     perf?S.sfx('combo',G.combo+2):S.sfx('pop'); S.sfx('clunk'); G.drop=null; G.run++;
-    if(G.run>=RUNS.length){ G.run=RUNS.length-1; G.st='sail'; G.stT=0; G.score+=500; G.banner={t:0,x:L('SHIP '+(G.ship+1)+' SAILS  +500','أبحرت السفينة '+(G.ship+1)+'  +500')}; S.sfx('fanfare'); }
+    if(G.run>=RUNS.length){ G.run=RUNS.length-1; G.st='sail'; G.stT=0; G.score+=500; G.hearts=Math.min(3,G.hearts+1); G.banner={t:0,x:L('SHIP '+(G.ship+1)+' SAILS  +500','أبحرت السفينة '+(G.ship+1)+'  +500')}; S.sfx('fanfare'); LP.up(LV()+1); }
+    else if(G.run%4===0){ G.st='gap'; G.stT=-.5; G.score+=200; G.banner={t:0,x:L('LEVEL '+LV()+'  +200','المستوى '+LV()+'  +200')}; S.sfx('levelup'); LP.up(LV()); }
     else { G.st='gap'; G.stT=0; }
   } else { G.st='miss'; G.stT=0; d.vr=(off>0?1:-1)*5; d.vx=(off>0?1:-1)*95; d.vy=-120; G.combo=0; S.sfx('clunk'); }
 }
@@ -78,9 +85,9 @@ function step(dt){ G.t+=dt; G.stT+=dt; G.stT0=(G.stT0||0)+dt; if(G.wait>0) G.wai
   else if(G.st==='fall'){ var d=G.drop, y1=tierY(G.heads[bay()]), u; G.handT=0; d.t+=dt; u=Math.min(1,d.t/.42); d.y=hangY()+(y1-hangY())*u*u; d.x+=d.vx*dt*(u<1?1:0); G.tx+=G.dir*r.v*sp()*dt*.5; if(u>=1) land(); }
   else if(G.st==='miss'){ var q=G.drop; q.vy+=900*dt; q.y+=q.vy*dt; q.x+=q.vx*dt; q.rot+=q.vr*dt; if(q.y>seaY()) lose(); }
   else if(G.st==='gap'){ G.tx+=240*dt; if(G.stT>.42) next(); }
-  else if(G.st==='sail'){ if(G.stT>.7) G.shipX=-520*Math.pow((G.stT-.7)/1.5,2); if(G.stT>2.2){ G.ship++; G.run=0; G.landed=[]; G.heads=[0,0,0,0]; G.st='arrive'; G.stT=0; G.shipX=430; RUNS.forEach(function(x,i){ if(i<3) x.guard=0; }); } }
-  else if(G.st==='over'&&G.stT>.9&&G.on){ G.on=0; var left=RUNS.length-G.run; RUNS[0].guard=RUNS[1].guard=RUNS[2].guard=1;
-    LP_FINISH(G.score, AR?(left===1?'حاوية واحدة فقط وتبحر السفينة':'بقيت '+left+' حاويات وتبحر السفينة'):left+(left===1?' container':' containers')+' more and the ship sails'); }
+  else if(G.st==='sail'){ if(G.stT>.7) G.shipX=-520*Math.pow((G.stT-.7)/1.5,2); if(G.stT>2.2){ G.ship++; G.run=0; G.landed=[]; G.heads=[0,0,0,0]; G.st='arrive'; G.stT=0; G.shipX=430; G.banner={t:-.6,x:L('LEVEL '+LV(),'المستوى '+LV())}; } }
+  else if(G.st==='over'&&G.stT>.9&&G.on){ G.on=0; var left=4-G.run%4;
+    LP_FINISH(G.score, AR?(left===1?'حاوية واحدة إلى المستوى التالي':left+' حاويات إلى المستوى التالي'):left+(left===1?' container':' containers')+' to the next level'); }
   G.landed.forEach(function(c){ c.a+=dt; });
   G.pops=G.pops.filter(function(p){ return (p.a+=dt)<1.1; }); G.parts=G.parts.filter(function(p){ p.vy+=520*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; return (p.a+=dt)<p.l; });
   if(G.banner&&(G.banner.t+=dt)>1.7) G.banner=null;
@@ -137,14 +144,15 @@ function draw(){ if(!bg) scene(); g.setTransform(1,0,0,1,0,0); g.drawImage(bg,0,
   if(playing&&r.guard&&G.handT){ var ht=G.t-G.handT; text(L('TAP','اضغط'),W/2,H*.44,F(800,36),'#FFC93C'); finger(W/2+4,H*.44+30+Math.abs(Math.sin(ht*5))*10); }
   else if(playing&&G.run===0&&G.ship===0&&G.wait<=0) text(L('Tap over the gold','اضغط فوق الذهبي'),W/2,H*.44,F(700,18),'#fff');
   G.pops.forEach(function(p){ g.globalAlpha=1-Math.pow(p.a/1.1,3); text(p.t,clamp(p.x,96,W-96),p.y-46*ease(p.a/1.1),F(800,p.s),p.c); }); g.globalAlpha=1;
-  if(G.banner){ var u=G.banner.t; g.globalAlpha=Math.min(1,u*6,(1.7-u)*4); text(G.banner.x,W/2,H*.385,F(800,25+6*(1-ease(u*5))),'#FFC93C'); g.globalAlpha=1; }
+  if(G.banner){ var u=G.banner.t; g.globalAlpha=clamp(Math.min(1,u*6,(1.7-u)*4),0,1); text(G.banner.x,W/2,H*.385,F(800,25+6*(1-ease(u*5))),'#FFC93C'); g.globalAlpha=1; }
   if(G.on) hud(); }
 function finger(x,y){ g.save(); g.translate(x,y); g.fillStyle='#FFF0D8'; g.strokeStyle='#1E1530'; g.lineWidth=2.5; rr(-6,0,12,34,6); g.fill(); g.stroke(); rr(-14,22,30,26,11); g.fill(); g.stroke(); g.fillRect(-5,20,10,14); g.restore(); }
 function hud(){ var top=14; g.fillStyle='rgba(6,16,28,.72)'; rr(12,top,112,44,22); g.fill(); rr(W-124,top,112,44,22); g.fill(); g.textAlign='center'; g.font=F(800,21); g.fillStyle='#fff'; g.fillText(G.score.toLocaleString('en'),68,top+29);
   for(var i=0;i<3;i++){ var x=W-96+i*28,y=top+17,f=i<G.hearts; g.fillStyle=f?'#FF8A4D':'rgba(255,255,255,.2)'; g.beginPath(); g.moveTo(x,y+14); g.bezierCurveTo(x-17,y+2,x-9,y-10,x,y-1); g.bezierCurveTo(x+9,y-10,x+17,y+2,x,y+14); g.fill(); }
-  var n=RUNS.length,wd=(W-24-(n-1)*4)/n; for(i=0;i<n;i++){ g.fillStyle=i<G.landed.length?'#FFC93C':i===G.run?'rgba(255,255,255,'+(.4+.3*Math.sin(G.t*6))+')':'rgba(255,255,255,.2)'; rr(12+(AR?n-1-i:i)*(wd+4),top+54,wd,6,3); g.fill(); } }
+  var n=4,done=G.st==='sail'?4:G.run%4,wd=(W-24-(n-1)*4)/n; for(i=0;i<n;i++){ g.fillStyle=i<done?'#FFC93C':i===done?'rgba(255,255,255,'+(.4+.3*Math.sin(G.t*6))+')':'rgba(255,255,255,.2)'; rr(12+(AR?n-1-i:i)*(wd+4),top+54,wd,6,3); g.fill(); } }
 var last=performance.now(); function frame(n){ var dt=Math.min(.033,(n-last)/1000); last=n; step(dt); draw(); requestAnimationFrame(frame); }
-window.__crane={get G(){return G},R:R,bay:bay,colX:colX,off:function(){ return hookX()+carry()-(colX(bay())+shipOff()); },tap:tap,tol:tol};
+window.__crane={get G(){return G},LV:LV,R:R,bay:bay,colX:colX,off:function(){ return hookX()+carry()-(colX(bay())+shipOff()); },tap:tap,tol:tol};
 requestAnimationFrame(frame);
+LP.state=function(){ return {score:G.score,level:LV()}; };
 LP_PORT({go:start});
 })();

@@ -16,7 +16,7 @@ const GAME='cafe', RUNS_PER_DAY=3, SORT_TIME=45, MERGE_TIME=60, FREE_AT=2000, BA
 
 Object.assign(DICT.en,{}),(function(d){Object.assign(DICT.en,d.en);Object.assign(DICT.ar,d.ar)})({
  en:{title:'MERGE CAFÉ',hook:'Play once, win today. Come back, grow your café.',orderFor:'Order for',table4:'Table 4',sortGoal:'One drink in each glass',
-  sortTip:'Tap a glass, then another, to pour',esp:'Espresso',car:'Caramel latte',str:'Strawberry milk',mat:'Matcha',
+  blu:'Blueberry',van:'Vanilla',lvl:'LEVEL',serveN:n=>`Serve ${n} orders`,again:'Once more',sortTip:'Tap a glass, then another, to pour',esp:'Espresso',car:'Caramel latte',str:'Strawberry milk',mat:'Matcha',
   won:'YOU WON!',freeT:'Free coffee',offT:'20% off your coffee',show:'Show this at the counter',demo:'DEMO',
   demoNote:'Demo ticket · not redeemable. In the real game the code changes every 30 s so staff can verify it.',keep:'Keep going: grow your café',
   part2:'PART 2',mergeT:'Merge Café',mergeSub:'Drag two of the same together',freeCoffee:'Free coffee at 2,000 ★',realReward:'real reward',
@@ -25,7 +25,7 @@ Object.assign(DICT.en,{}),(function(d){Object.assign(DICT.en,d.en);Object.assign
   i1:'Beans',i2:'Ground',i3:'Espresso',i4:'Latte',i5:'Signature',hookA:'1 merge to your free coffee',hookB:n=>`${n.toLocaleString()} ★ to your free coffee`,
   t1:'Decorate your café',t2:'Cup Collection',t3:'Ramadan Nights event',t4:'Real purchases add energy',t5:'Real rewards at the counter',maxed:'Top drink · serve it!'},
  ar:{title:'ميرج كافيه',hook:'العب مرة واربح اليوم، ثم عُد لتكبّر مقهاك.',orderFor:'طلب',table4:'الطاولة 4',sortGoal:'مشروب واحد في كل كوب',
-  sortTip:'اضغط كوباً ثم كوباً آخر لتصبّ',esp:'إسبريسو',car:'لاتيه كراميل',str:'حليب فراولة',mat:'ماتشا',
+  blu:'توت أزرق',van:'فانيلا',lvl:'المستوى',serveN:n=>`قدّم ${n} طلبات`,again:'مرة أخرى',sortTip:'اضغط كوباً ثم كوباً آخر لتصبّ',esp:'إسبريسو',car:'لاتيه كراميل',str:'حليب فراولة',mat:'ماتشا',
   won:'ربحت!',freeT:'قهوة مجانية',offT:'خصم 20% على قهوتك',show:'أظهر التذكرة عند الكاشير',demo:'تجريبي',
   demoNote:'تذكرة تجريبية غير قابلة للاستبدال. في اللعبة الحقيقية يتغيّر الرمز كل 30 ثانية ليتحقق منه الموظف.',keep:'تابع: كبّر مقهاك',
   part2:'الجزء 2',mergeT:'ميرج كافيه',mergeSub:'اسحب قطعتين متشابهتين معاً',freeCoffee:'قهوة مجانية عند 2,000 ★',realReward:'مكافأة حقيقية',
@@ -40,7 +40,7 @@ function applyText(){document.querySelectorAll('[data-t]').forEach(e=>e.textCont
 document.addEventListener('lp:lang',applyText);applyText();
 
 /* ================= ART (inline SVG, original) ================= */
-const DR={esp:['#8A5638','#6B3E26'],car:['#FFCB6B','#F2A93B'],str:['#FF9AA8','#FF6F86'],mat:['#A8E37F','#7CC85A']};
+const DR={esp:['#8A5638','#6B3E26'],car:['#FFCB6B','#F2A93B'],str:['#FF9AA8','#FF6F86'],mat:['#A8E37F','#7CC85A'],blu:['#8FA8FF','#5B78E8'],van:['#FFF6DC','#F3DFAE']};
 function itemSVG(lv){switch(lv){
  case 1:return `<svg viewBox="0 0 64 64"><g transform="rotate(-25 24 34)"><ellipse cx="24" cy="34" rx="11" ry="15" fill="#9A6141"/><path d="M24 20c-4 6 4 14 0 28" stroke="#5E3A24" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="19" cy="28" rx="3" ry="5" fill="#fff" opacity=".25"/></g><g transform="rotate(20 42 30)"><ellipse cx="42" cy="30" rx="11" ry="15" fill="#B0714B"/><path d="M42 16c-4 6 4 14 0 28" stroke="#6B4129" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="37" cy="24" rx="3" ry="5" fill="#fff" opacity=".25"/></g></svg>`;
  case 2:return `<svg viewBox="0 0 64 64"><rect x="16" y="10" width="32" height="9" rx="4" fill="#14B8A6"/><rect x="14" y="17" width="36" height="38" rx="9" fill="#E9F9F6" stroke="#fff" stroke-width="2"/><path d="M16 34c6-5 12 3 18-1s10-2 14 0v13a8 8 0 0 1-8 8H24a8 8 0 0 1-8-8z" fill="#8A5638"/><circle cx="24" cy="44" r="1.6" fill="#5E3A24"/><circle cx="34" cy="48" r="1.6" fill="#5E3A24"/><circle cx="40" cy="41" r="1.6" fill="#5E3A24"/><rect x="18" y="21" width="5" height="22" rx="2.5" fill="#fff" opacity=".7"/></svg>`;
@@ -86,15 +86,20 @@ function startTimer(sec,onDone){tLeft=sec;tDone=onDone;tLast=performance.now();t
 function stopTimer(){cancelAnimationFrame(tRaf);tDone=null;$('.pill.timer').classList.remove('low')}
 
 /* ================= PART 1 · COFFEE SORT ================= */
-const CAP=3, KEYS=['esp','car','str','mat'];
+const CAP=3, KEYS=['esp','car','str','mat','blu','van'];
+/* endless: odd levels sort, even levels serve. Three hearts; a lost level is played again */
+let level=1,hearts=3,need=4,served=0;
+const drinks=()=>Math.min(6,4+Math.floor((level-1)/4)),sortTime=()=>Math.max(38,Math.round((drinks()*13+4)*Math.max(.72,1-level*.012))),orderN=()=>Math.min(9,2+Math.floor(level/2)),mergeTime=()=>Math.max(45,Math.round(34+orderN()*9-level*.6));
+const showHearts=()=>{$('#hearts').textContent='❤'.repeat(hearts)+'♡'.repeat(3-hearts);$('#lvl').textContent=T('lvl')+' '+level};
 let glasses=[], sel=-1, sortDone=0;
 function isSolved(g){return g.every(x=>x.length===0||(x.length===CAP&&x.split('').every(c=>c===x[0])))}
 function movesOf(g){const out=[];for(let i=0;i<g.length;i++){const a=g[i];if(!a)continue;const top=a[a.length-1];let run=1;while(run<a.length&&a[a.length-1-run]===top)run++;
   if(run===a.length&&a.length===CAP)continue;for(let j=0;j<g.length;j++){if(i===j)continue;const b=g[j];if(b.length>=CAP)continue;if(b&&b[b.length-1]!==top)continue;if(!b&&run===a.length)continue;
   const k=Math.min(run,CAP-b.length);const n=g.slice();n[i]=a.slice(0,a.length-k);n[j]=b+top.repeat(k);out.push(n)}}return out}
 function minMoves(g0,limit=30000){const seen=new Set([g0.join('|')]);let fr=[g0],d=0;while(fr.length&&seen.size<limit){if(fr.some(isSolved))return d;const nx=[];for(const g of fr)for(const n of movesOf(g)){const k=n.join('|');if(!seen.has(k)){seen.add(k);nx.push(n)}}fr=nx;d++}return -1}
-function genLevel(){for(let t=0;t<300;t++){const pool=[];for(let c=0;c<4;c++)for(let k=0;k<CAP;k++)pool.push(String(c));for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
-  const g=[0,1,2,3].map(i=>pool.slice(i*CAP,i*CAP+CAP).join('')).concat(['','']);if(g.some(x=>x&&x.split('').every(c=>c===x[0])))continue;const m=minMoves(g);if(m>=7&&m<=10)return g}
+function solvable(g0){const seen=new Set(),st=[g0];let n=0;while(st.length&&n++<6000){const g=st.pop(),k=g.slice().sort().join('|');if(seen.has(k))continue;seen.add(k);if(isSolved(g))return true;movesOf(g).forEach(m=>st.push(m))}return false}
+function genLevel(){for(let t=0;t<300;t++){const pool=[];const D=drinks();for(let c=0;c<D;c++)for(let k=0;k<CAP;k++)pool.push(String(c));for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const g=[...Array(D).keys()].map(i=>pool.slice(i*CAP,i*CAP+CAP).join('')).concat(['','']);if(g.some(x=>x&&x.split('').every(c=>c===x[0])))continue;if(D>4){if(solvable(g))return g;continue}const m=minMoves(g);if(m>=7&&m<=10)return g}
   return ['012','301','230','123','','']}
 function renderGlasses(){const box=$('#glasses');box.innerHTML='';glasses.forEach((g,i)=>{const d=document.createElement('div');d.className='glass';d.dataset.i=i;
   let layers='';for(let k=0;k<g.length;k++){const c=DR[KEYS[g[k]]];layers+=`<div class="layer" style="bottom:${k*28}%;height:28%;background:linear-gradient(90deg,${c[0]},${c[1]})"></div>`}
@@ -114,20 +119,23 @@ function tapGlass(i){if(phase!=='sort')return;handOff();lastAct=performance.now(
   se.style.zIndex=10;se.animate([{transform:'translate(0,-22px) rotate(0)'},{transform:`translate(${dx}px,${dy}px) rotate(${tr.left>sr.left?62:-62}deg)`,offset:.4},{transform:`translate(${dx}px,${dy}px) rotate(${tr.left>sr.left?70:-70}deg)`,offset:.7},{transform:'translate(0,0) rotate(0)'}],{duration:620,easing:'ease-in-out'});
   sfx('pour');
   setTimeout(()=>{glasses[src]=a.slice(0,a.length-k);glasses[i]=b+top.repeat(k);renderGlasses();const c=centerOf(glassEl(i));sparks(c.x,c.y-40,DR[KEYS[top]],8);
-    const ng=glasses[i];if(ng.length===CAP&&ng.split('').every(x=>x===ng[0])){sortDone++;setRight('☕',`${sortDone}/4`);sfx('coin');haptic('medium');addScore(50,{x:c.x,y:c.y-60},'+50 ★');sparks(c.x,c.y-60,['#FFC23D','#fff'],14)}
+    const ng=glasses[i];if(ng.length===CAP&&ng.split('').every(x=>x===ng[0])){sortDone++;setRight('☕',`${sortDone}/${need}`);sfx('coin');haptic('medium');addScore(50,{x:c.x,y:c.y-60},'+50 ★');sparks(c.x,c.y-60,['#FFC23D','#fff'],14)}
     if(isSolved(glasses))sortWin()},330);
 }
-function startSort(){phase='sort';score=0;moves=0;sortDone=0;sel=-1;runStart=performance.now();$('#score').textContent='0';setRight('☕','0/4');
+function startSort(){phase='sort';sortDone=0;sel=-1;need=drinks();showHearts();setRight('☕','0/'+need);$('#glasses').classList.toggle('many',need>4);
   $('#sort').classList.remove('hidden');$('#merge').classList.add('hidden');seed=Math.floor(Math.random()*1e9);glasses=genLevel();renderGlasses();
-  startTimer(DEBUG&&/fast/.test(location.search)?8:SORT_TIME,()=>sortEnd(false));lastAct=performance.now();
-  setTimeout(()=>sortHint(),600);const idle=()=>{if(phase!=='sort')return;if(!hintOn&&sel<0&&performance.now()-lastAct>6000)sortHint();setTimeout(idle,800)};setTimeout(idle,2000)}
+  startTimer(sortTime(),()=>sortEnd(false));lastAct=performance.now();
+  if(level===1)setTimeout(()=>sortHint(),600);const idle=()=>{if(phase!=='sort')return;if(!hintOn&&sel<0&&performance.now()-lastAct>(level<3?6000:12000))sortHint();setTimeout(idle,800)};setTimeout(idle,2000)}
 function sortHint(){if(phase!=='sort')return;/* hint: the first move of a shortest solution */
   const mv=bestFirstMove(glasses);if(!mv)return;const a=centerOf(glassEl(mv[0])),b=centerOf(glassEl(mv[1]));hand(a.x,a.y,b)}
 function bestFirstMove(g){const firsts=[];for(let i=0;i<g.length;i++)for(let j=0;j<g.length;j++){if(i===j)continue;const a=g[i],b=g[j];if(!a||b.length>=CAP)continue;const top=a[a.length-1];if(b&&b[b.length-1]!==top)continue;let run=1;while(run<a.length&&a[a.length-1-run]===top)run++;if(!b&&run===a.length)continue;if(run===a.length&&a.length===CAP)continue;const k=Math.min(run,CAP-b.length);const n=g.slice();n[i]=a.slice(0,a.length-k);n[j]=b+top.repeat(k);firsts.push([i,j,minMoves(n,6000)])}
   firsts.sort((x,y)=>(x[2]<0?99:x[2])-(y[2]<0?99:y[2]));return firsts[0]}
 function sortWin(){if(phase!=='sort')return;phase='sortwin';stopTimer();const left=Math.max(0,Math.ceil(tLeft));sfx('win');haptic('success');confetti(70);
-  banner('★ ★ ★',T('sorted'),'',1100).then(()=>{addScore(200,{x:innerWidth/2,y:innerHeight*.4},'+200 ★');setTimeout(()=>{if(left){addScore(left*10,{x:innerWidth/2,y:innerHeight*.48},`${T('timeBonus')} +${left*10}`)}setTimeout(()=>showTicket(true),700)},350)})}
-function sortEnd(){if(phase!=='sort')return;phase='sortwin';sfx('lock');sel=-1;banner('⏱',T('time'),'',1000).then(()=>showTicket(false))}
+  banner('★ ★ ★',T('sorted'),'',1100).then(()=>{addScore(200,{x:innerWidth/2,y:innerHeight*.4},'+200 ★');setTimeout(()=>{if(left){addScore(left*10,{x:innerWidth/2,y:innerHeight*.48},`${T('timeBonus')} +${left*10}`)}setTimeout(passed,700)},350)})}
+function sortEnd(){if(phase!=='sort')return;phase='sortwin';sel=-1;failed()}
+function go(){LP.up(level);showHearts();level%2?startSort():startMerge()}
+function passed(){if(level%4===0&&hearts<3)hearts++;level++;handOff();banner('★',T('lvl')+' '+level,level%2?T('sortGoal'):T('serveN',orderN()),1100).then(go)}
+function failed(){handOff();hearts--;showHearts();sfx('lock');haptic('fail');if(hearts<=0){phase='end';return banner('⏱',T('time'),'',900).then(finish)}banner('❤'.repeat(hearts),T('time'),T('again'),1100).then(go)}
 
 /* reward ticket (everyone wins a tier; free coffee for a full sort) */
 function showTicket(full){handOff();sfx('fanfare');S.track('reward',{tier:full?'free_coffee':'discount'});
@@ -143,10 +151,10 @@ function showTicket(full){handOff();sfx('fanfare');S.track('reward',{tier:full?'
 /* ================= PART 2 · MERGE CAFÉ ================= */
 const GEN=12, REWARD={3:150,4:300,5:600};
 let board=[], energy=30, orders=[], orderQ=[], combo=0, lastMerge=0, firstSig=false, lastAct=0, custN=0;
-function startMerge(){phase='merge';$('#sort').classList.add('hidden');$('#merge').classList.remove('hidden');setRight('🏆',Math.max(best,0).toLocaleString());
-  board=Array(16).fill(0);Object.assign(board,{0:1,2:1,10:1,9:2,14:2,6:3,5:4});energy=30;combo=0;firstSig=false;
-  orderQ=[4,3,5,4,3,5,4];orders=[mkOrder(5),mkOrder(4)];renderBoard();renderCounter();updateBar();
-  banner(T('part2'),T('mergeT'),T('mergeSub'),1500).then(()=>{lastAct=0;startTimer(DEBUG&&/fast/.test(location.search)?10:MERGE_TIME,mergeEnd);hintTick()})}
+function startMerge(){phase='merge';$('#sort').classList.add('hidden');$('#merge').classList.remove('hidden');served=0;need=orderN();setRight('🧾','0/'+need);
+  board=Array(16).fill(0);Object.assign(board,{0:1,2:1,10:1,9:2,14:2,6:3,5:4});energy=16+need*5;combo=0;firstSig=false;
+  orderQ=[];for(let i=0;i<12;i++)orderQ.push(Math.random()<Math.min(.5,.1+level*.03)?5:Math.random()<.5?4:3);orders=[mkOrder(level>2?5:4),mkOrder(3)];renderBoard();renderCounter();updateBar();
+  const on=()=>{lastAct=level>2?performance.now():0;startTimer(mergeTime(),mergeEnd);hintTick()};level===2?banner(T('lvl')+' 2',T('mergeT'),T('mergeSub'),1300).then(on):on()}
 function mkOrder(lv){return {lv,face:custN++,id:Math.random()}}
 function cellEl(k){return $(`#board .cell[data-k="${k}"]`)}
 function renderBoard(){const b=$('#board');b.innerHTML='';for(let k=0;k<16;k++){const c=document.createElement('div');c.className='cell'+(k===GEN?' gen':'');c.dataset.k=k;
@@ -195,9 +203,10 @@ function refreshReady(){document.querySelectorAll('.cust').forEach(c=>{const o=o
 function serve(i,k){if(phase!=='merge')return;const o=orders[i];if(!o||board[k]!==o.lv)return;lastAct=performance.now();moves++;
   const from=centerOf(cellEl(k));setCell(k,0);const cu=document.querySelector(`.cust[data-o="${i}"]`);const cc=centerOf(cu);
   sfx('coin');haptic('success');pop(T('served'),cc.x,cc.y-30,true);coins(cc,7);setTimeout(()=>addScore(REWARD[o.lv]),500);sparks(from.x,from.y,['#FFC23D','#fff'],10);
-  S.track('order_served',{lv:o.lv});cu.classList.add('leave');orders[i]=null;refreshReady();
-  setTimeout(()=>{if(phase!=='merge')return;orders[i]=mkOrder(orderQ.shift()||4);renderCounter()},650)}
-function updateBar(){const pct=Math.min(BAR_CAP,Math.floor(score/FREE_AT*100));const f=$('#fbfill');if(f){f.style.width=pct+'%';$('#fbpct').textContent=pct+'%'}}
+  served++;energy+=3;const en=document.querySelector('#board .gen .en');if(en)en.textContent='⚡'+energy;setRight('🧾',`${served}/${need}`);updateBar();cu.classList.add('leave');orders[i]=null;refreshReady();
+  if(served>=need){phase='mergewin';const left=Math.max(0,Math.ceil(tLeft));stopTimer();if(drag){drag.el&&drag.el.remove();drag=null}sfx('win');haptic('success');confetti(50);setTimeout(()=>{addScore(200+left*10,{x:innerWidth/2,y:innerHeight*.4},`+${200+left*10} ★`);setTimeout(passed,700)},800);return}
+  setTimeout(()=>{if(phase!=='merge'||served>=need)return;orders[i]=mkOrder(orderQ.shift()||4);renderCounter()},650)}
+function updateBar(){const pct=Math.round(served/need*100);const f=$('#fbfill');if(f){f.style.width=pct+'%';$('#fbpct').textContent=pct+'%'}}
 /* idle hint: after 4 s with nothing done, show the next useful move */
 function hintTick(){if(phase!=='merge')return;if(!hintOn&&!drag&&performance.now()-lastAct>(lastAct?4000:300)){
   const ready=orders.findIndex(o=>o&&board.some((v,j)=>j!==GEN&&v===o.lv));
@@ -205,17 +214,17 @@ function hintTick(){if(phase!=='merge')return;if(!hintOn&&!drag&&performance.now
   else{let pair=null;for(let lv=4;lv>=1&&!pair;lv--){const ks=board.map((v,j)=>v===lv&&j!==GEN?j:-1).filter(j=>j>=0);if(ks.length>=2)pair=ks}
    if(pair){const a=centerOf(cellEl(pair[0])),b=centerOf(cellEl(pair[1]));hand(a.x,a.y,b)}else{const g=centerOf(cellEl(GEN));hand(g.x,g.y)}}}
   setTimeout(hintTick,700)}
-function mergeEnd(){if(phase!=='merge')return;phase='end';handOff();if(drag){drag.el&&drag.el.remove();drag=null}sfx('lock');
-  banner('⏱',T('time'),'',1100).then(finish)}
+function mergeEnd(){if(phase!=='merge')return;phase='mergeend';handOff();if(drag){drag.el&&drag.el.remove();drag=null}failed()}
 
 /* ================= END → (Kit) hook ending, name sheet, Record, CTA ================= */
 function finish(){const pct=Math.min(BAR_CAP,Math.floor(score/FREE_AT*100));if(score>best){best=score;LS.set('lp_best_'+GAME,best)}
-  const left=Math.max(0,FREE_AT-score);const hookLine=pct>=70?both('hookA'):{en:DICT.en.hookB(left),ar:DICT.ar.hookB(left)};
-  hookLine.en='☕ '+hookLine.en;hookLine.ar='☕ '+hookLine.ar;
+  const left=Math.max(1,need-(level%2?sortDone:served));const hookLine={en:level%2?`${left} drink${left===1?'':'s'} to level ${level+1}`:`${left} order${left===1?'':'s'} to level ${level+1}`,ar:level%2?`${left} مشروبات إلى المستوى ${level+1}`:`${left} طلبات إلى المستوى ${level+1}`};
   S.end({score,durationMs:Math.round(performance.now()-runStart),moves,seed:seed,hookLine,mode:'rank',
     lockedTiles:[{icon:'🪴',label:both('t1')},{icon:'🥤',label:both('t2')},{icon:'🌙',label:both('t3')},{icon:'⚡',label:both('t4')},{icon:'🎁',label:both('t5')}]
   }).then(a=>{if(a==='replay')play()})}
-function play(){phase='idle';startSort()}
+function play(){phase='idle';level=LP.level;hearts=3;score=0;moves=0;runStart=performance.now();$('#score').textContent='0';go()}
+LP.state=()=>({score,level});
+if(DEBUG)window.__cafe={get s(){return{phase,level,hearts,score,glasses,board,orders,need,served,tLeft}},tapGlass,bestFirstMove,serve,doMerge,tapGen,set t(v){tLeft=v}};
 
 /* ================= BOOT ================= */
 function init(){drawLights();let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawLights,200)});

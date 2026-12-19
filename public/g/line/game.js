@@ -499,7 +499,7 @@ function finishTurn(){                           // sum up the vials: the worst 
 }
 function solvedOn(now){                          // belt solved: record it and keep playing (no result screen)
   const belt = S.stage + 1, before = S.startBest;
-  S.pendingNext = true; S.runSolved = belt; S.runSolveTurns = S.runTurns;
+  S.pendingNext = true; S.runSolved = belt; S.runSolveTurns = S.runTurns; window.LP_SOLVED && LP_SOLVED(belt);
   if (belt % 5 === 0 || (before > 0 && belt === Math.floor(before/1000) + 1)) SFX.fanfare();   // every 5th belt, or the belt that takes you past your record
   sendScore();
   say('✔ BELT ' + belt, W/2, H*.44, '#ffd98a', 1.4, 18);
@@ -892,7 +892,7 @@ function drawHand(x, y, t){
   g.restore();
 }
 function drawHUD(){
-  const cx = W/2;
+  const cx = W/2; if (!S.tut && window.LP_SCORE){ const v = LP_SCORE(); g.font = '800 34px Poppins,system-ui,sans-serif'; g.textAlign = 'center'; g.fillStyle = '#FFC93C'; g.fillText(v.toLocaleString('en'), cx, 38); }
   g.textAlign = 'center';
   g.font = '800 15px Poppins,system-ui,sans-serif'; g.fillStyle = '#ffffff';
   if (S.tut){ g.fillText('HOW TO PLAY', cx, 62); return; }
@@ -957,6 +957,6 @@ window.__last = { S, CFG, L, WIN, tutDone, runScore, fmtRun, landX, boxCx, boxAt
 resize(); loadBelt(0); last = clock(); startTurn(last); requestAnimationFrame(frame);
 showRecords(null);
 window.__last.SND = SND;
-window.__last.restart = () => { S.demo = true; S.pendingNext = false; S.stage = 0; S.runSolved = 0; S.runSolveTurns = 0; S.best = null; S.bestIn = 0; S.mode = 'ride'; S.tapped = false; loadBelt(0); tap(); };
+window.__last.restart = () => { S.demo = true; S.pendingNext = false; S.stage = LP.level - 1; if (S.stage > 0) tutFinish(); S.runSolved = 0; S.runSolveTurns = 0; S.best = null; S.bestIn = 0; S.mode = 'ride'; S.tapped = false; loadBelt(S.stage); tap(); };
 window.__last.audio = audio;
 })();

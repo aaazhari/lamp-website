@@ -8,7 +8,7 @@
   const PREVIEW = true; // preview builds report runs left but never block
 
   // ---------- maze (original LAMP layout: portal at top, hero at bottom, no tunnels) ----------
-  const MAP = [
+  const MAP0 = [
     '###############',
     '#o...........o#',
     '#.###.#.#.###.#',
@@ -29,6 +29,19 @@
     '#.............#',
     '###############'];
   const COLS = 15, ROWS = 19;
+  let MAP = MAP0;
+  /* a new mirrored maze per level: carve the left half, mirror it, then open every dead end */
+  function maze(n) {
+    let sd = n * 7919 + 17; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 5; i++) rnd();
+    const m = Array.from({ length: 19 }, () => Array(15).fill('#')), open = (x, y) => { m[y][x] = '.'; m[y][14 - x] = '.'; }, D = [[0, -2], [0, 2], [-2, 0], [2, 0]];
+    const st = [[7, 15]]; open(7, 15);
+    while (st.length) { const [x, y] = st[st.length - 1], o = D.filter(([a, b]) => x + a > 0 && x + a <= 7 && y + b > 0 && y + b < 18 && m[y + b][x + a] === '#'); if (!o.length) { st.pop(); continue; } const [a, b] = o[(rnd() * o.length) | 0]; open(x + a / 2, y + b / 2); open(x + a, y + b); st.push([x + a, y + b]); }
+    for (let y = 1; y < 18; y += 2) for (let x = 1; x <= 7; x += 2) {
+      const shut = () => D.filter(([a, b]) => x + a > 0 && x + a < 14 && y + b > 0 && y + b < 18 && m[y + b / 2][x + a / 2] === '#'), ways = () => D.filter(([a, b]) => m[y + b / 2][x + a / 2] !== '#').length;
+      while (ways() < 2 || (ways() < 3 && rnd() < .16)) { const s = shut(); if (!s.length) break; const [a, b] = s[(rnd() * s.length) | 0]; open(x + a / 2, y + b / 2); }
+    }
+    m[3][7] = 'P'; m[15][7] = 'H'; [[1, 1], [13, 1], [1, 15], [13, 15]].forEach(([x, y]) => m[y][x] = 'o'); return m.map((r) => r.join(''));
+  }
   let PORTAL, HERO0;
   MAP.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === 'P') PORTAL = { x, y }; if (ch === 'H') HERO0 = { x, y }; }));
   const wall = (x, y) => x < 0 || y < 0 || x >= COLS || y >= ROWS || MAP[y][x] === '#';
@@ -41,6 +54,12 @@
       hero: 6.6, chaser: 0.62, fright: 8, release: [1, 8, 16], cast: ['blitz', 'drift', 'shy'], bonus: ['walkman', 'floppy'] },
     { year: '1990', bg0: '#2A0638', bg1: '#0E0214', glow: '#FF4FD8', fill: '#3F0A47', accent: '#B6FF3B',
       hero: 6.8, chaser: 1.18, fright: 3.8, release: [0.3, 1.5, 3, 4.5], cast: ['blitz', 'snap', 'drift', 'shy'], bonus: ['cartridge', 'walkman'] }];
+  const LOOK = [['#1C0B42', '#0B0420', '#38F2FF', '#2A0F5E', '#38F2FF'], ['#2A0638', '#0E0214', '#FF4FD8', '#3F0A47', '#B6FF3B'], ['#06263A', '#020C16', '#3BFF9D', '#0A3A44', '#FFD23F'], ['#3A1208', '#140502', '#FF9A3D', '#4E1D0A', '#38F2FF'], ['#12123E', '#050516', '#8F7BFF', '#1E1E66', '#FF8FC7'], ['#33062A', '#12020F', '#FF5F7A', '#4A0C36', '#FFE27A']];
+  /* level 1 and 2 as designed; after that each tape is a little quicker, with shorter power */
+  function level(i) {
+    if (level[i]) return level[i]; const k = 1 - Math.exp(-i / 5), c = LOOK[i % LOOK.length], n = Math.min(5, 3 + Math.floor((i + 1) / 2)), all = ['blitz', 'drift', 'shy', 'snap', 'static'];
+    return level[i] = { year: String(1985 + i * 5), bg0: c[0], bg1: c[1], glow: c[2], fill: c[3], accent: c[4], hero: 6.6 + .9 * k, chaser: .62 + .62 * k, fright: 8 - 4.6 * k, release: all.map((_, j) => .5 + j * (7.5 - 5.5 * k)), cast: all.slice(0, n), bonus: [['walkman', 'floppy'], ['cartridge', 'walkman'], ['floppy', 'cartridge']][i % 3] };
+  }
   const CAST = {
     blitz: { color: '#FF3B6B', speed: 5.0, corner: { x: 14, y: -2 } },   // chases you
     snap: { color: '#FFD23F', speed: 4.8, corner: { x: 0, y: -2 } },     // cuts you off
@@ -69,7 +88,7 @@
 
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function buildMaze() {
-    const L = LEVELS[S ? S.level : 0];
+    const L = level(S ? S.level : 0);
     mazeImg = document.createElement('canvas'); mazeImg.width = W * DPR; mazeImg.height = H * DPR;
     const c = mazeImg.getContext('2d'); c.scale(DPR, DPR);
     // backdrop: faded year above the maze, neon horizon grid below it
@@ -105,14 +124,14 @@
   let cham = null, finishOff = false;
   function newRun() {
     S = { level: 0, score: 0, lives: 3, state: 'ready', timer: 1.6, levelT: 0, pops: [], parts: [], combo: 0, bonus: null, eatenDots: 0, maxLevel: 0, shake: 0 };
-    loadLevel(0);
+    loadLevel(LP.level - 1);
   }
   function loadLevel(i) {
-    S.level = i; S.maxLevel = Math.max(S.maxLevel, i); S.levelT = 0; S.eatenDots = 0; S.bonusIdx = 0; S.bonus = null;
+    S.level = i; MAP = i ? maze(i) : MAP0; LP.up(i + 1); S.maxLevel = Math.max(S.maxLevel, i); cham = i ? null : cham; S.levelT = 0; S.eatenDots = 0; S.bonusIdx = 0; S.bonus = null;
     S.dots = MAP.map((r) => [...r].map((ch) => ch === '.' ? 1 : ch === 'o' ? 2 : 0));
-    S.total = S.dots.flat().filter(Boolean).length;
+    S.total = Math.round(S.dots.flat().filter(Boolean).length * .74);  // the tape is full at about three quarters: no hunt for the last dots
     buildMaze(); resetActors(); music(true);
-    Shell.hud(null, { accent: LEVELS[i].accent, level: LEVELS[i].year, score: S.score, best, lives: S.lives, livesMax: 3, progress: 0, combo: '' });
+    Shell.hud(null, { accent: level(i).accent, level: level(i).year, score: S.score, best, lives: S.lives, livesMax: 3, progress: 0, combo: '' });
     if (i === 0) {
       cham = Shell.chameleon(null, {
         x: px(7), y: py(5), scale: T / 26, angle: -Math.PI / 2, palette: ['#8A4BFF', '#38F2FF'],
@@ -122,10 +141,10 @@
     }
   }
   function resetActors() {
-    const L = LEVELS[S.level];
+    const L = level(S.level);
     S.hero = { cx: HERO0.x, cy: HERO0.y, p: 0, dir: 'left', want: null, moving: false, mouth: 0, face: 'left' };
     S.ch = L.cast.map((name, i) => ({ name, cx: PORTAL.x, cy: PORTAL.y, p: 0, dir: i % 2 ? 'left' : 'right', wait: L.release[i], fr: 0, reboot: 0, glitch: 0 }));
-    MODES = MODESET[S.level]; S.modeIdx = 0; S.modeT = MODES[0][1]; S.chain = 0;
+    MODES = S.level < 2 ? MODESET[0] : [['scatter', Math.max(3, 7 - S.level * .5)], ['chase', 10 + S.level * 2], ['scatter', Math.max(2.5, 6 - S.level * .5)], ['chase', 1e9]]; S.modeIdx = 0; S.modeT = MODES[0][1]; S.chain = 0;
   }
   const pos = (e) => { const [dx, dy] = DIRS[e.dir]; return { x: e.cx + dx * e.p, y: e.cy + dy * e.p }; };
 
@@ -178,10 +197,10 @@
       addScore(50); pop(px(e.cx), py(e.cy) - T * 0.6, '+50'); Shell.sfx('combo'); Shell.haptic('medium');
       Shell.tone(220, 0.35, 'sawtooth', 0.05, 660); burst(px(e.cx), py(e.cy), '#FF5FD2', 14);
       S.chain = 0;
-      for (const c of S.ch) if (!c.wait && !c.reboot) { c.fr = LEVELS[S.level].fright; if (c.moving) { c.dir = OPP[c.dir]; c.cx += DIRS[c.dir][0] * 0; } }
+      for (const c of S.ch) if (!c.wait && !c.reboot) { c.fr = level(S.level).fright; if (c.moving) { c.dir = OPP[c.dir]; c.cx += DIRS[c.dir][0] * 0; } }
     }
     // bonus 80s/90s objects
-    const L = LEVELS[S.level];
+    const L = level(S.level);
     if ((S.eatenDots === 40 || S.eatenDots === 95) && S.bonusIdx < L.bonus.length) {
       S.bonus = { kind: L.bonus[S.bonusIdx++], x: 7, y: 7, t: 9 }; Shell.tone(1200, 0.12, 'triangle', 0.05, 600);
     }
@@ -192,7 +211,7 @@
   let musicT = null, beat = 0;
   function music(on) {
     clearInterval(musicT); musicT = null; if (!on) return;
-    const hi = S.level === 1, notes = hi ? [110, 110, 165, 131, 147, 147, 196, 165] : [98, 98, 147, 117, 131, 131, 175, 147];
+    const hi = S.level % 2 === 1, notes = hi ? [110, 110, 165, 131, 147, 147, 196, 165] : [98, 98, 147, 117, 131, 131, 175, 147];
     musicT = setInterval(() => { if (!S || S.state !== 'play') return; const f = notes[beat++ % 8]; Shell.tone(f, 0.12, 'sawtooth', 0.022); if (beat % 2 === 0) Shell.tone(f * 4, 0.05, 'square', 0.008); }, hi ? 150 : 185);
   }
   let chompAlt = 0, lastChomp = 0;
@@ -205,13 +224,9 @@
 
   function levelClear() {
     addScore(1000);
-    if (S.level === 0) {
-      S.state = 'levelup'; S.timer = 2.4; Shell.sfx('levelup'); Shell.haptic('success');
-      Shell.banner('LEVEL UP!', '1990', 2200); Shell.hud(null, { combo: '' });
-      burst(W / 2, H / 2, '#FFD23F', 40); burst(W / 2, H / 2, '#38F2FF', 30);
-    } else {
-      S.won = true; gameOver();
-    }
+    S.state = 'levelup'; S.timer = 2.2; S.lives = Math.min(3, S.lives + 1); Shell.sfx('levelup'); Shell.haptic('success');
+    Shell.banner('LEVEL ' + (S.level + 2), level(S.level + 1).year, 2000); Shell.hud(null, { combo: '', lives: S.lives });
+    burst(W / 2, H / 2, '#FFD23F', 40); burst(W / 2, H / 2, '#38F2FF', 30);
   }
   function die() {
     S.state = 'dying'; S.timer = 1.3; S.lives--; S.shake = 0.35;
@@ -237,11 +252,11 @@
     S.parts = S.parts.filter((p) => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; return p.t < p.life; });
     if (S.shake > 0) S.shake -= dt;
     if (S.state === 'ready') { S.timer -= dt; if (S.timer <= 0) S.state = 'play'; return; }
-    if (S.state === 'levelup') { S.timer -= dt; if (S.timer <= 0) { loadLevel(1); S.state = 'ready'; S.timer = 1.2; } return; }
+    if (S.state === 'levelup') { S.timer -= dt; if (S.timer <= 0) { loadLevel(S.level + 1); S.state = 'ready'; S.timer = 1.2; } return; }
     if (S.state === 'dying') { S.timer -= dt; if (S.timer <= 0) { if (S.lives <= 0) gameOver(); else { resetActors(); S.state = 'ready'; S.timer = 1.2; } } return; }
     if (S.state !== 'play') return;
 
-    const L = LEVELS[S.level];
+    const L = level(S.level);
     S.levelT += dt;
     // mode schedule (pauses while frightened, like a tape on hold)
     if (!S.ch.some((c) => c.fr > 0)) { S.modeT -= dt; if (S.modeT <= 0 && S.modeIdx < MODES.length - 1) { S.modeIdx++; S.modeT = MODES[S.modeIdx][1]; S.ch.forEach((c) => { if (c.moving && !c.wait) c.dir = OPP[c.dir]; }); } }
@@ -261,8 +276,8 @@
       if (c.reboot > 0) { c.reboot -= dt; if (c.reboot <= 0 && Math.abs(h.cx - PORTAL.x) + Math.abs(h.cy - PORTAL.y) <= 2) c.reboot = 0.05; else if (c.reboot <= 0) { c.reboot = 0; c.cx = PORTAL.x; c.cy = PORTAL.y; c.p = 0; c.moving = false; } continue; }
       if (c.fr > 0) c.fr -= dt;
       // 1985 eases off on the last dots so most players reach the level-up
-      const left = S.total - S.eatenDots, ease = S.level === 0 ? (left <= 8 ? 0.55 : left <= 16 ? 0.8 : 1) : 1;
-      const sp = c.fr > 0 ? 3.0 * (S.level ? 1.15 : 1) : CAST[c.name].speed * L.chaser * ease;
+      const left = S.total - S.eatenDots, ease = S.level < 3 ? (left <= 8 ? 0.55 : left <= 16 ? 0.8 : 1) : 1;
+      const sp = c.fr > 0 ? 3.0 * (1 + Math.min(.3, S.level * .06)) : CAST[c.name].speed * L.chaser * ease;
       advance(c, sp * dt, chaserChoose);
     }
     if (S.ch.every((c) => c.fr <= 0)) S.chain = 0;
@@ -288,7 +303,7 @@
 
   // ---------- drawing ----------
   function draw(t) {
-    const L = LEVELS[S.level];
+    const L = level(S.level);
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
     const bg = g.createRadialGradient(W / 2, H * 0.45, 10, W / 2, H * 0.45, Math.max(W, H) * 0.75); bg.addColorStop(0, L.bg0); bg.addColorStop(1, L.bg1);
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
@@ -308,7 +323,7 @@
     const ds = dotImg.width / DPR;
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
       const v = S.dots[y][x]; if (!v) continue;
-      if (v === 1) { const k = (S.level === 0 && S.total - S.eatenDots <= 8) ? 1.6 + Math.sin(t * 8) * 0.4 : 1; g.drawImage(dotImg, px(x) - ds * k / 2, py(y) - ds * k / 2, ds * k, ds * k); }
+      if (v === 1) { const k = (S.total - S.eatenDots <= 8) ? 1.6 + Math.sin(t * 8) * 0.4 : 1; g.drawImage(dotImg, px(x) - ds * k / 2, py(y) - ds * k / 2, ds * k, ds * k); }
       else drawCassette(px(x), py(y), T * (0.78 + Math.sin(t * 6) * 0.06), t);
     }
     if (S.bonus) { const b = S.bonus; g.save(); g.globalAlpha = b.t < 2 ? (Math.sin(t * 20) > 0 ? 1 : 0.3) : 1; drawItem(b.kind, px(b.x), py(b.y) + Math.sin(t * 4) * 2, T * 0.9); g.restore(); }
@@ -484,12 +499,10 @@
     { icon: '🖼️', label: { en: "Your company's memories in the maze", ar: 'ذكريات شركتك داخل المتاهة' } },
     { icon: '📺', label: { en: 'Big-screen scoreboard', ar: 'لوحة نتائج على الشاشة الكبيرة' } }];
 
+  LP.state = () => ({ score: S ? S.score : 0, level: S ? S.level + 1 : LP.level });
   async function finish() {
     Shell.hud(null, { visible: false });
-    const left = S.total - S.eatenDots, pct = Math.round(100 * S.eatenDots / S.total);
-    const near = S.won ? { en: 'You beat 1990. The next tape is locked.', ar: 'تجاوزت ١٩٩٠. الشريط التالي مقفل.' }
-      : S.level === 1 ? { en: `${pct}% of 1990 cleared · 1995 was ${left} dots away`, ar: `أنهيت ${pct}٪ من ١٩٩٠ · كان ١٩٩٥ على بُعد ${left} نقطة` }
-        : { en: `${left} dots from LEVEL UP to 1990`, ar: `${left} نقطة تفصلك عن ١٩٩٠` };
+    const left = S.total - S.eatenDots, y = level(S.level + 1).year, near = { en: `${left} dot${left === 1 ? '' : 's'} to ${y}`, ar: `${left} نقطة إلى ${y}` };
     await Shell.end({ score: S.score, best, hookLine: { en: 'Level 3 · 1995 is locked', ar: 'المستوى ٣ · ١٩٩٥ مقفل' }, nearLine: near, lockedTiles: TILES });
     const player = await Shell.nameSheet();
     await Shell.record(GAME, { mode: 'rank', score: S.score, player });
@@ -498,7 +511,6 @@
   function startRun() {
     if (!PREVIEW && Shell.runs.left() <= 0) { Shell.toast(Shell.t('none'), 3000); Shell.cta({ runsLeft: 0 }); return; }
     Shell.runs.use(); newRun();
-    if (Q.get('level') === '2') { loadLevel(1); }
     Shell.hud(null, { visible: true });
     if (firstRun) { firstRun = false; setTimeout(() => Shell.hand(W / 2, py(16)), 400); }
   }
@@ -511,5 +523,5 @@
     hook: { en: 'Clear 1985. Survive 1990. Swipe to steer Tape, grab a power cassette and turn the tables on the glitch TVs.', ar: 'أنهِ ١٩٨٥ ثم انجُ في ١٩٩٠. اسحب لتوجيه «تيب»، والتقط شريط الطاقة لتنقلب الطاولة على شاشات الغلتش.' },
     onPlay: startRun
   }));
-  window.__tm = { get S() { return S; }, update, newRun, setWant, wall, DIRS, CAST, LEVELS, quiet: () => { finishOff = true; } };
+  window.__tm = { get S() { return S; }, update, newRun, setWant, wall, DIRS, CAST, LEVELS, level, maze, quiet: () => { finishOff = true; } };
 })();
