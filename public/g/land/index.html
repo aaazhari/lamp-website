@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1E1530">
+<title>Clear to Land · LAMP Play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&family=Poppins:wght@500;600;700;800&family=Reem+Kufi:wght@700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#1E1530;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#stage{position:absolute;overflow:hidden;background:#1E1530;padding:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hudwrap{position:absolute;pointer-events:none;z-index:2;font-family:Poppins,"Noto Kufi Arabic",sans-serif}
+#hudwrap[dir=rtl]{font-family:"Noto Kufi Arabic",Poppins,sans-serif}
+.time{font-weight:800;font-size:1.6em;line-height:1;color:#FFD15C;text-shadow:0 0 .5em rgba(255,209,92,.55);font-variant-numeric:tabular-nums}
+.time.low{color:#FF6B6B}
+.banner{position:absolute;top:14em;left:50%;transform:translateX(-50%) translateY(-.6em);opacity:0;transition:all .3s;border-radius:2em;padding:.5em 1.1em;font-weight:800;font-size:.95em;white-space:nowrap}
+.banner.show{opacity:1;transform:translateX(-50%)}
+.banner.gold{background:linear-gradient(90deg,#FF8A4D,#FFD15C);color:#1E1530;box-shadow:0 0 1.4em rgba(255,160,80,.75)}
+.banner.red{background:#FF4F5E;color:#fff;box-shadow:0 0 1.2em rgba(255,79,94,.6)}
+.wind{position:absolute;bottom:11.8em;inset-inline-end:1.2em;background:rgba(30,21,48,.72);border:1px solid rgba(255,240,216,.18);border-radius:1em;padding:.25em .7em;font-size:.7em;color:#FFF0D8;display:flex;gap:.4em;align-items:center;letter-spacing:.04em}
+.wind span{display:inline-block;font-size:1.3em;transition:transform .5s}
+#card{position:absolute;left:.9em;right:.9em;bottom:.9em;background:linear-gradient(180deg,rgba(42,27,77,.92),rgba(30,21,48,.95));border:1px solid rgba(255,138,77,.35);border-radius:1.75em;color:#FFF0D8;padding:.8em 1.1em .9em;box-shadow:0 0 1.6em rgba(255,138,77,.18),0 .4em 1.2em rgba(0,0,0,.4)}
+#card .t{font-weight:800;font-size:1.05em}
+#card .p{font-size:.8em;display:flex;justify-content:space-between;align-items:center;margin-top:.15em}
+#cardP{opacity:.85}
+#legend{display:flex;gap:.8em;flex-wrap:wrap;font-size:.68em;opacity:.9;margin-top:.5em}
+#legend span{display:flex;align-items:center;gap:.35em}#legend i{width:.8em;height:.8em;border-radius:50%;display:inline-block}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="hudwrap">
+    <div class="banner" id="banner"></div>
+    <div class="wind" id="wind"><b>WIND</b><span>➜</span></div>
+    <div id="card"><div class="t" id="cardT"></div><div class="p"><span id="cardP"></span><span class="time" id="hTime">1:30</span></div><div id="legend"></div></div>
+  </div>
+</div>
+<script>window.LP_SLUG='clear-to-land';try{var l=/lang=ar/.test(location.search)?'ar':'en';localStorage.setItem('lp_lang',l)}catch(e){}</script>
+<script src="../kit/shell.js"></script>
+<script src="../bridge.js"></script>
+<script src="sim.js"></script>
+<script src="art.js"></script>
+<script>(function go(){ if (!innerWidth || !innerHeight) return setTimeout(go, 120); var s = document.createElement('script'); s.src = 'game.js'; document.body.appendChild(s); })(); // start once the window has a size (hidden tabs report 0)</script>
+</body>
+</html>

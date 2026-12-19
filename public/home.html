@@ -83,7 +83,7 @@ h1{font-size:clamp(46px,7vw,96px)}
  <div class="pic dim"></div><div class="pic lit"></div><div class="ray"></div><div id="lamp" aria-hidden="true"></div>
  <div class="w"><h1 data-ar="نبني المفاهيم، لا الثيمات.">We build concepts, not themes.</h1>
  <p data-ar="فكرة واحدة مبنية على شيء حقيقي في جمهوركم. كانت هناك دائمًا، وكانت تنتظر الضوء.">One idea, built from something true about your people. It was always there. It needed the light.</p>
- <div class="act"><a class="btn" href="https://wa.me/966500032297" data-ar="حدّثنا عن المناسبة">Tell us the occasion</a><button class="btn g" id="sw" type="button" aria-pressed="false" data-ar="أضئ القاعة">Light the room</button></div></div>
+ <div class="act"><a class="btn ask" href="https://wa.me/966500032297" data-ar="حدّثنا عن المناسبة">Tell us the occasion</a><button class="btn g" id="sw" type="button" aria-pressed="false" data-ar="أضئ القاعة">Light the room</button></div></div>
 </section>
 
 <style>
@@ -146,14 +146,14 @@ h1{font-size:clamp(46px,7vw,96px)}
 #play p{margin:22px 0 30px;max-width:42ch;font-size:19px}
 #play .btn{background:#FF8A4D;color:#1E1530}#play .btn:hover{background:#FFF0D8}
 .ph{display:flex;justify-content:center;gap:18px;align-self:stretch;padding-top:60px}
-.ph img{width:min(44%,270px);height:auto;align-self:flex-start;border-radius:26px;border:7px solid #0d0820}
-.ph img:nth-child(2){margin-top:70px}
-@media(max-width:820px){#play .w{grid-template-columns:1fr;padding-top:72px;gap:8px}.ph{padding-top:30px}.ph img{width:46%;border-width:5px;border-radius:20px}}
+.ph a{width:min(44%,270px);align-self:flex-start}.ph img{width:100%;height:auto;border-radius:26px;border:7px solid #0d0820}
+.ph a:nth-child(2){margin-top:70px}
+@media(max-width:820px){#play .w{grid-template-columns:1fr;padding-top:72px;gap:8px}.ph{padding-top:30px}.ph a{width:46%}.ph img{border-width:5px;border-radius:20px}}
 </style>
 <section id="play"><div class="w"><div><h2><i class="t"></i><span data-ar="بعض المفاهيم تُلعَب.">Some concepts are played.</span></h2>
 <p data-ar="LAMP Play تصنع ألعاب جوال للشركات: لموظفيكم، ولتدريبكم، ولعملائكم. ليلة واحدة، أو عام كامل.">LAMP Play makes phone games for companies: for your people, your training and your customers. One night, or a whole year.</p>
 <a class="btn" href="/play" data-ar="العب الآن">Play a game now</a></div>
-<div class="ph"><img src="/site/home/rally.webp" alt="Rally Cup, a padel game on a phone"><img src="/site/home/cafe.webp" alt="Merge Café, a drink sorting game on a phone"></div></div></section>
+<div class="ph"><a href="/play#rally-cup"><img src="/site/home/rally.webp" alt="Play Rally Cup, a padel game"></a><a href="/play#merge-cafe"><img src="/site/home/cafe.webp" alt="Play Merge Café, a drink sorting game"></a></div></div></section>
 
 <style>
 #cl{background:#fff;color:var(--midnight);padding-block:80px}
@@ -176,9 +176,20 @@ footer .w{display:flex;flex-wrap:wrap;gap:18px 48px;align-items:center}footer im
 </style>
 <section id="who"><div class="sh"><div class="w"><h2 data-ar="من بنى هذا؟">Who built this?</h2>
 <p data-ar="هذا هو السؤال الذي نريد أن يطرحه ضيوفكم. لنبنِ معًا اللحظة التي تريدون أن يتذكروها.">That is the question we want your guests to ask. Tell us the moment you want them to remember.</p>
-<div class="act"><a class="btn" href="https://wa.me/966500032297" data-ar="حدّثنا عبر واتساب">Talk to us on WhatsApp</a><a class="btn g" href="mailto:info@lampevent.com" dir="ltr">info@lampevent.com</a></div></div></div></section>
+<div class="act"><a class="btn ask" href="https://wa.me/966500032297" data-ar="حدّثنا عبر واتساب">Talk to us on WhatsApp</a><a class="btn g" href="mailto:info@lampevent.com" dir="ltr">info@lampevent.com</a></div></div></div></section>
 </main>
-<footer><div class="w"><img src="/site/home/logo.webp" alt="LAMP Event"><span data-ar="شارع التحلية، جدة">Altahlia Street, Jeddah</span><span data-ar="طريق عثمان بن عفان، النزهة، الرياض">Uthman Ibn Affan Road, An Nuzhah, Riyadh</span><a href="https://wa.me/966500032297" dir="ltr">+966 50 003 2297</a><span>© 2026 LAMP Event</span></div></footer>
+<footer><div class="w"><img src="/site/home/logo.webp" alt="LAMP Event"><span data-ar="شارع التحلية، جدة">Altahlia Street, Jeddah</span><span data-ar="طريق عثمان بن عفان، النزهة، الرياض">Uthman Ibn Affan Road, An Nuzhah, Riyadh</span><a href="https://wa.me/966500032297?text=*From%20the%20LAMP%20website*%0A" dir="ltr">+966 50 003 2297</a><span>© 2026 LAMP Event</span></div></footer>
+<style>
+#ask{width:min(560px,100%);max-width:100%;margin:auto;border:0;padding:0;background:#fff;color:var(--midnight)}#ask::backdrop{background:#0d0820d9}
+#ask form{display:grid;gap:18px;padding:clamp(24px,5vw,44px)}#ask h2{font-size:clamp(30px,5vw,44px);padding-inline-end:50px}#ask label{display:grid;gap:8px;font-weight:700}
+#ask input,#ask textarea{width:100%;border:2px solid #140f2e40;border-radius:6px;font:500 18px var(--f);color:var(--midnight);background:#fff;padding:15px 16px;min-height:58px}#ask textarea{min-height:112px;resize:vertical}#ask input:focus,#ask textarea:focus{border-color:var(--violet);outline:0}
+#ask .btn{background:var(--midnight);color:#fff;min-height:62px;font-size:19px}#ask .btn:hover{background:var(--violet)}#ax{position:absolute;inset-block-start:14px;inset-inline-end:14px;width:48px;height:48px;border:0;background:#140f2e12;color:inherit;font-size:22px;cursor:pointer;border-radius:6px}
+@media(max-width:600px){#ask{margin:auto 0 0;width:100%}}
+</style>
+<dialog id="ask" aria-labelledby="ah"><button id="ax" type="button" aria-label="Close">✕</button><form id="af"><h2 id="ah" data-ar="حدّثنا عن اللحظة">Tell us about the moment</h2>
+<label><span data-ar="اسمك">Your name</span><input id="an" autocomplete="name" enterkeyhint="next" required></label>
+<label><span data-ar="ماذا تحتاج؟">What do you need?</span><textarea id="aw" required data-ph="مثال: إطلاق استراتيجيتنا أمام 300 موظف" placeholder="Example: launch our strategy to 300 people"></textarea></label>
+<button class="btn" type="submit" data-ar="أرسل عبر واتساب">Send on WhatsApp</button></form></dialog>
 <script>{
 const $=s=>document.querySelector(s),hero=$('#hero'),lamp=$('#lamp'),sw=$('#sw'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let want=0,now=0,last=0,seen=true;
@@ -190,8 +201,13 @@ new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!seen){seen=true;
 let ar=false;const label=()=>{const o=hero.classList.contains('on');sw.setAttribute('aria-pressed',o);sw.textContent=ar?(o?'أطفئ الضوء':'أضئ القاعة'):(o?'Switch it off':'Light the room')};
 sw.onclick=()=>{hero.classList.toggle('on');label()};
 const els=[...document.querySelectorAll('[data-ar]')].map(e=>[e,e.textContent,e.dataset.ar]);
-const set=v=>{ar=v;document.documentElement.lang=v?'ar':'en';document.documentElement.dir=v?'rtl':'ltr';els.forEach(([e,a,b])=>e.textContent=v?b:a);$('#lang').textContent=v?'English':'العربية';$('#lang').lang=v?'en':'ar';label();try{localStorage.setItem('lamp-lang',v?'ar':'en')}catch(_){}};
+const set=v=>{ar=v;document.documentElement.lang=v?'ar':'en';document.documentElement.dir=v?'rtl':'ltr';els.forEach(([e,a,b])=>e.textContent=v?b:a);$('#lang').textContent=v?'English':'العربية';$('#lang').lang=v?'en':'ar';label();document.querySelectorAll('[data-ph]').forEach(e=>{e.dataset.en=e.dataset.en||e.placeholder;e.placeholder=v?e.dataset.ph:e.dataset.en});try{localStorage.setItem('lamp-lang',v?'ar':'en')}catch(_){}};
 $('#lang').onclick=()=>set(!ar);
+/* one message, ready to send */
+const ask=$('#ask');document.querySelectorAll('.ask').forEach(a=>a.onclick=e=>{if(!ask.showModal)return;e.preventDefault();ask.showModal();$('#an').focus()});
+$('#ax').onclick=()=>ask.close();ask.onclick=e=>{if(e.target===ask)ask.close()};
+const ref='EVENT-'+new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit'}).replace(/\D/g,'')+'-'+Array.from({length:3},()=>'ACDEFHJKMNPRTWXY3479'[Math.random()*20|0]).join('');
+$('#af').onsubmit=e=>{e.preventDefault();const n=$('#an').value.trim(),w=$('#aw').value.trim(),t=ar?`*طلب جديد من موقع LAMP*\nالاسم: ${n}\nما أحتاجه: ${w}\nالرقم المرجعي: ${ref}`:`*New request from the LAMP website*\nName: ${n}\nWhat I need: ${w}\nReference: ${ref}`;(window.dataLayer=window.dataLayer||[]).push({event:'whatsapp_request',ref,page:'home'});location.href='https://wa.me/966500032297?text='+encodeURIComponent(t)};
 try{if(localStorage.getItem('lamp-lang')==='ar')set(true)}catch(_){}
 }</script>
 </body></html>

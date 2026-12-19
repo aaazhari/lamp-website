@@ -1,0 +1,66 @@
+/* LAMP Play Kit — LOCAL STAND-IN (Time Machine chat). Replace with /demo/kit/shell.css when the Demo Kit is posted. */
+:root{--plum:#1E1530;--cream:#FFF0D8;--orange:#FF8A4D;--glow:0 0 8px rgba(255,138,77,.9),0 0 22px rgba(255,138,77,.55);--creamglow:0 0 8px rgba(255,240,216,.8),0 0 20px rgba(255,240,216,.35)}
+.lp-layer{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Poppins,"Noto Kufi Arabic",system-ui,sans-serif;color:var(--cream);background:var(--plum);text-align:center;padding:24px;box-sizing:border-box;-webkit-user-select:none;user-select:none}
+.lp-layer.lp-glass{background:rgba(20,12,34,.86);backdrop-filter:blur(6px)}
+.lp-layer::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px);opacity:.55}
+.lp-layer>*{position:relative;z-index:1}
+.lp-neon{font-family:"Pixelify Sans",monospace;font-weight:700;letter-spacing:.02em;line-height:1.05}
+[dir=rtl] .lp-neon{font-family:"Reem Kufi","Pixelify Sans",sans-serif}
+.lp-l1{color:#FFB48A;text-shadow:var(--glow);font-size:clamp(34px,11vw,58px)}
+.lp-l2{color:var(--cream);text-shadow:var(--creamglow);font-size:clamp(26px,8vw,42px);margin-top:6px;display:flex;gap:.3em;align-items:center;justify-content:center}
+.lp-cur{color:var(--orange);text-shadow:var(--glow);animation:lpblink 1s steps(2) infinite}
+@keyframes lpblink{50%{opacity:.15}}
+.lp-boot .lp-l1{font-size:clamp(38px,12vw,64px)}
+.lp-boot small{display:block;margin-top:14px;font-size:13px;opacity:.6;letter-spacing:.2em}
+.lp-hook{max-width:340px;margin:22px auto 26px;font-size:16px;line-height:1.45;opacity:.92}
+.lp-btn{box-sizing:border-box;text-decoration:none;appearance:none;border:0;border-radius:28px;background:var(--orange);color:#2a1206;font:700 20px Poppins,"Noto Kufi Arabic",sans-serif;padding:16px 34px;box-shadow:var(--glow);cursor:pointer;display:inline-flex;gap:10px;align-items:center;justify-content:center;min-width:200px}
+.lp-btn:active{transform:scale(.96)}
+.lp-btn.lp-ghost{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 2px rgba(255,240,216,.35);font-size:16px;padding:12px 22px}
+.lp-btn[disabled]{opacity:.35;box-shadow:none}
+.lp-top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;z-index:2}
+.lp-chip{background:rgba(255,240,216,.1);border:1px solid rgba(255,240,216,.22);color:var(--cream);border-radius:20px;padding:7px 13px;font:600 13px Poppins,"Noto Kufi Arabic",sans-serif;cursor:pointer}
+.lp-made{margin-top:14px;font-size:13px;color:#FFB48A;letter-spacing:.06em}
+.lp-card{background:rgba(255,240,216,.06);border:1px solid rgba(255,240,216,.16);border-radius:28px;padding:20px;width:min(360px,100%);box-sizing:border-box}
+.lp-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(360px,100%);margin:18px 0}
+.lp-tile{border-radius:20px;background:rgba(255,240,216,.06);border:1px dashed rgba(255,240,216,.3);padding:14px 10px;font-size:13px;line-height:1.3;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;transform:translateY(10px);animation:lpin .35s forwards}
+.lp-tile b{font-size:22px}
+.lp-lock{width:26px;height:26px;border-radius:8px;background:rgba(255,138,77,.18);display:grid;place-items:center;color:var(--orange);text-shadow:var(--glow);font-size:14px}
+@keyframes lpin{to{opacity:1;transform:none}}
+.lp-near{font-size:15px;color:#FFD38A;margin-top:8px}
+.lp-score{font:700 40px "Pixelify Sans",monospace;margin-top:12px}
+.lp-in{width:100%;box-sizing:border-box;border-radius:16px;border:1px solid rgba(255,240,216,.25);background:rgba(0,0,0,.25);color:var(--cream);font:500 17px Poppins,"Noto Kufi Arabic",sans-serif;padding:14px;margin-top:10px}
+.lp-consent{font-size:12px;opacity:.65;margin:10px 0 16px;line-height:1.4}
+.lp-rec{width:min(360px,100%);list-style:none;padding:0;margin:14px 0;text-align:start}
+.lp-rec li{display:flex;gap:10px;align-items:center;padding:9px 14px;border-radius:14px;font-size:14px}
+.lp-rec li:nth-child(odd){background:rgba(255,240,216,.05)}
+.lp-rec li.me{background:var(--orange);color:#2a1206;font-weight:700}
+.lp-rec .n{width:22px;font-family:"Pixelify Sans",monospace;opacity:.8}
+.lp-rec .c{opacity:.6;font-size:12px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-rec .s{font-family:"Pixelify Sans",monospace;font-size:16px}
+.lp-sample{font-size:11px;letter-spacing:.2em;opacity:.5}
+.lp-foot{margin-top:18px;font-size:12px;opacity:.6;letter-spacing:.04em}
+.lp-col{display:flex;flex-direction:column;gap:12px;width:min(340px,100%)}
+.lp-col .lp-btn{width:100%}
+.lp-hand{position:fixed;z-index:60;width:54px;height:54px;pointer-events:none;font-size:46px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));animation:lpswipe 1.4s ease-in-out infinite}
+@keyframes lpswipe{0%{transform:translate(-50px,0);opacity:0}20%{opacity:1}70%{transform:translate(50px,0);opacity:1}100%{transform:translate(50px,0);opacity:0}}
+.lp-toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-10px);z-index:70;background:var(--orange);color:#2a1206;font:700 16px Poppins,"Noto Kufi Arabic",sans-serif;padding:12px 20px;border-radius:24px;box-shadow:var(--glow);opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+.lp-toast.on{opacity:1;transform:translate(-50%,0)}
+/* Signature HUD */
+.lp-hud{position:fixed;left:0;right:0;top:0;z-index:20;pointer-events:none;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;display:flex;justify-content:space-between;align-items:flex-start;font-family:"Pixelify Sans",monospace}
+.lp-pill{background:rgba(10,6,24,.72);border:2px solid var(--hud-accent,#38F2FF);border-radius:999px;padding:5px 14px;min-width:84px;box-shadow:0 0 12px color-mix(in srgb,var(--hud-accent,#38F2FF) 55%,transparent)}
+.lp-pill small{display:block;font:600 9px Poppins,sans-serif;letter-spacing:.18em;opacity:.7;color:var(--cream)}
+.lp-pill b{font-size:20px;color:#fff}
+.lp-mid{display:flex;flex-direction:column;align-items:center;gap:5px}
+.lp-badge{background:linear-gradient(#FFE27A,#F5B21B);color:#3a2300;border-radius:12px;padding:3px 12px;font-size:20px;font-weight:700;box-shadow:0 0 14px rgba(255,210,80,.7),inset 0 -3px 0 rgba(0,0,0,.18)}
+.lp-lives{display:flex;gap:4px;color:var(--orange);font-size:14px;text-shadow:var(--glow)}
+.lp-lives i{font-style:normal;transition:.3s}
+.lp-lives i.off{opacity:.15}
+.lp-prog{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 14px);height:8px;border-radius:8px;background:rgba(255,255,255,.1);z-index:20;pointer-events:none;overflow:hidden}
+.lp-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--hud-accent,#38F2FF),#fff);border-radius:8px;transition:width .2s}
+.lp-combo{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 30px);text-align:center;font:700 18px "Pixelify Sans",monospace;color:#FF5FD2;text-shadow:0 0 10px #FF5FD2;z-index:20;pointer-events:none;opacity:0;transition:.2s}
+.lp-banner{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .25s}
+.lp-banner.on{opacity:1}
+.lp-banner .lp-l1{font-size:clamp(40px,13vw,70px);animation:lppop .5s cubic-bezier(.2,1.6,.4,1)}
+.lp-banner .lp-badge{font-size:30px;margin-top:12px;font-family:"Pixelify Sans",monospace}
+@keyframes lppop{from{transform:scale(.4)}}
+@media (prefers-reduced-motion:reduce){.lp-cur,.lp-hand{animation:none}}
