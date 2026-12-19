@@ -54,27 +54,32 @@ h2{font-weight:800;font-size:clamp(34px,5vw,66px);line-height:1.08;letter-spacin
 header{position:absolute;inset:0 0 auto;z-index:4;pointer-events:none}header .w{display:flex;align-items:center;gap:10px;padding-block:18px}header img{width:116px;height:auto}
 header button{pointer-events:auto;margin-inline-start:auto;min-height:46px;padding:0 18px;border:0;border-radius:23px;background:#fff0d822;color:var(--cream);font:600 15px var(--f);cursor:pointer}
 #intro,#end{position:absolute;inset:0;z-index:3;display:flex;align-items:center;pointer-events:none}#intro a,#intro button,#end a,#end button{pointer-events:auto}
-#intro .in{max-width:940px}
+#intro{flex-direction:column;justify-content:center;text-align:center;padding:70px 20px 60px}
+#go{position:absolute;inset:0;width:100%;background:none;border:0;cursor:pointer}#intro>:not(#go):not(#dn){pointer-events:none}
+#ch0{position:relative;width:clamp(210px,24vw,330px);}#ch0::after{content:"";position:absolute;inset:auto -12% -3px;height:4px;border-radius:2px;background:#ffb48a;box-shadow:0 0 10px #ff8a4d,0 0 34px #ff8a4d}#ch0 svg{display:block;width:100%;height:auto}#scene svg{transition:opacity .5s}#top:not(.play):not(.won) #scene>svg{opacity:.13}#top:not(.play):not(.won) #scene button{visibility:hidden}
+#tap{margin-top:44px;font-size:clamp(44px,5.4vw,76px)}#tap .b{margin:0;justify-content:center}#intro #made{margin-top:16px;font:500 clamp(18px,1.6vw,22px)/1.4 var(--f);text-shadow:0 1px 12px #100a1e}
+#dn{position:absolute;bottom:10px;left:50%;margin-left:-28px;width:56px;height:56px;display:grid;place-items:center}#dn i{width:24px;height:16px;background:var(--cream);opacity:.7;clip-path:polygon(0 0,100% 0,50% 100%)}
+#intro.bye{transition:opacity .25s;opacity:0}#fm{position:absolute;z-index:3;inset:auto 0 18%;text-align:center;font-size:clamp(50px,8vw,104px);pointer-events:none;animation:fm 1.5s both}@keyframes fm{0%{opacity:0;scale:.8}18%,70%{opacity:1;scale:1}100%{opacity:0}}
+#run{position:absolute;z-index:3;pointer-events:none;transition:left .75s cubic-bezier(.6,0,.3,1),top .75s cubic-bezier(.6,0,.3,1),width .75s,rotate .75s,opacity .3s .6s}#run svg{display:block;width:100%;height:auto}
 .neon{font-family:var(--n);font-weight:700;font-size:clamp(46px,7.4vw,108px);line-height:1;letter-spacing:0}
 .neon span{display:block}.neon .a{color:#FFB48A;text-shadow:0 0 6px #ff8a4d,0 0 26px #ff8a4d,0 0 60px #ff8a4d99}.neon .b{margin-top:.14em;display:flex;align-items:center;gap:.28em;text-shadow:0 0 6px #fff0d8aa,0 0 30px #fff0d866}
 .neon .p{color:var(--orange);font-size:.72em;animation:bl 1.2s steps(2,jump-none) infinite}@keyframes bl{0%{opacity:1}100%{opacity:.25}}
 [dir=rtl] .neon{line-height:1.35}
-#intro p{margin-top:24px;font-size:clamp(17px,1.5vw,20px);max-width:44ch;text-shadow:0 1px 12px #100a1e}.act{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
-#made{display:inline-block;margin-bottom:18px;padding:6px 16px;border-radius:20px;background:var(--cream);color:var(--plum);font-weight:700;font-size:15px}
+.act{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
 #hud{position:absolute;z-index:4;inset:84px 0 auto;display:flex;justify-content:center;gap:12px;pointer-events:none}#hud b{background:#100a1ecc;border-radius:24px;padding:8px 20px;font-size:19px;font-variant-numeric:tabular-nums}
 #end .in{margin:auto;width:min(440px,calc(100% - 32px));background:var(--plum);border-radius:28px;padding:30px;text-align:center;box-shadow:0 20px 80px #000}
 #end .neon{font-size:44px}#end .neon .b{justify-content:center}#end .big{font-weight:800;font-size:62px;line-height:1.1;margin-top:12px}#end .btn{width:100%;margin-top:14px}#end .act{display:block;margin-top:10px}
 .tx{display:block;margin:14px auto 0;min-height:44px;background:none;border:0;color:inherit;font:600 16px var(--f);text-decoration:underline;text-underline-offset:5px;cursor:pointer}[hidden]{display:none!important}.hit{filter:drop-shadow(0 0 18px #ff8a4d);animation:pop .5s}@keyframes pop{40%{scale:1.7}}
-@media(max-width:820px){#intro{align-items:flex-end;padding-bottom:36px}#intro p{margin-top:16px}.act{margin-top:20px;gap:10px}#intro .btn{flex:1 1 150px;padding-inline:14px}.neon{font-size:clamp(46px,13.6vw,64px)}}
+@media(max-width:820px){.neon{font-size:clamp(46px,13.6vw,64px)}}
 </style>
 <section id="top">
  <div id="scene"></div><div id="dark"></div>
  <header><div class="w"><img src="/site/play/logo.webp" alt="LAMP Play" width="560" height="208"><button id="lang" type="button" lang="ar">العربية</button></div></header>
  <div id="hud" hidden><b id="hn">0/3</b><b id="ht" dir="ltr">0.0</b></div>
- <div id="intro"><div class="w"><div class="in"><span id="made" hidden></span>
- <h1 class="neon"><span class="a" data-ar="ليلة واحدة،">One night,</span><span class="b"><i class="p"></i><span data-ar="أو عام كامل">or a whole year</span></span></h1>
- <p data-ar="ألعاب جوال نصممها لشركتكم. جرّب واحدة الآن: ثلاث حرباوات تختبئ في الظلام، والمصباح في يدك.">Phone games made for your company. Try one now: three chameleons are hiding in the dark, and you hold the lamp.</p>
- <div class="act"><button class="btn" id="go" type="button"><i class="p"></i><span data-ar="ابحث عنها">Find them</span></button><a class="btn g" href="#games" data-ar="شاهد الألعاب">See the games</a></div></div></div></div>
+ <div id="intro"><button id="go" type="button" aria-labelledby="tap"></button><div id="ch0" aria-hidden="true"></div>
+ <p class="neon" id="tap"><span class="b"><i class="p"></i><span id="tapt"></span></span></p><h1 id="made"></h1>
+ <a id="dn" href="#games" aria-label="See the games"><i></i></a></div>
+ <p id="fm" class="neon" hidden><span class="a" data-ar="ابحث عني">Find me</span></p>
  <div id="end" role="dialog" aria-live="polite" hidden><div class="in"><p class="neon"><span class="a" id="e1"></span></p><p class="big" id="e2" dir="ltr"></p><p id="e3"></p>
  <div class="act"><button class="btn" id="more" type="button"><i class="p"></i><span id="moret"></span></button><button class="btn g" id="again" type="button" data-ar="العب مجددًا">Play again</button><button class="tx" id="dare" type="button" data-ar="تحدَّ زميلًا">Challenge a colleague</button></div></div></div>
 </section>
@@ -91,14 +96,14 @@ header button{pointer-events:auto;margin-inline-start:auto;min-height:46px;paddi
 .reel .b{padding:20px 22px 22px;display:flex;flex-direction:column;gap:6px;flex:1}.reel h3{font-size:27px;font-weight:800}.reel p{font-size:16px;font-weight:500;line-height:1.45;margin-bottom:14px}
 .go{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;border-radius:27px;background:#fff;color:var(--plum);font-weight:700;font-size:17px}.reel a:hover .go{background:var(--cream)}
 </style>
-<section id="games"><div class="w hd"><div><h2 data-ar="لا تقرأ عنها. العبها.">Don’t read about it. Play it.</h2><p data-ar="ست ألعاب، نحو 90 ثانية لكل واحدة. اضغط وابدأ.">Six games, about 90 seconds each. Tap one and you are in.</p></div><div class="ar"><button type="button" id="pv" aria-label="Previous games"><i class="p"></i></button><button type="button" id="nx" aria-label="Next games"><i class="p"></i></button></div></div>
+<section id="games"><div class="w hd"><div><h2 data-ar="لا تقرأ عنها. العبها.">Don’t read about it. Play it.</h2></div><div class="ar"><button type="button" id="pv" aria-label="Previous games"><i class="p"></i></button><button type="button" id="nx" aria-label="Next games"><i class="p"></i></button></div></div>
 <ul class="reel" id="reel" tabindex="0" aria-label="Games">
-<li style="--c:#4A2A8C;--k:#fff"><a href="#clear-to-land" data-g="land"><div class="s"><img src="/site/play/land.webp" alt="Night airfield with glowing flight paths"></div><div class="b"><h3 lang="en">Clear to Land</h3><p data-ar="ارسم طريق كل طائرة إلى المدرج الذي يحمل لونها.">Draw each aircraft’s path to the runway of its colour.</p><span class="go"><i class="p"></i><span class="gl" data-ar="العب">Play</span></span></div></a></li>
-<li style="--c:#12A594;--k:#06231f"><a href="#merge-cafe" data-g="cafe"><div class="s"><img src="/site/play/cafe.webp" alt="Glasses of layered drinks to sort"></div><div class="b"><h3 lang="en">Merge Café</h3><p data-ar="اسكب حتى يبقى في كل كأس مشروب واحد.">Pour until every glass holds one drink.</p><span class="go"><i class="p"></i><span class="gl" data-ar="العب">Play</span></span></div></a></li>
-<li style="--c:#1F4FE0;--k:#fff"><a href="#rally-cup" data-g="rally"><div class="s"><img src="/site/play/rally.webp" alt="Padel court with two round players"></div><div class="b"><h3 lang="en">Rally Cup</h3><p data-ar="اسحب حين تصل إليك الكرة.">Swipe when the ball reaches you.</p><span class="go"><i class="p"></i><span class="gl" data-ar="العب">Play</span></span></div></a></li>
-<li style="--c:#D62F8A;--k:#fff"><a href="#time-machine" data-g="time"><div class="s"><img src="/site/play/time.webp" alt="Neon maze with a cassette tape hero"></div><div class="b"><h3 lang="en">Time Machine</h3><p data-ar="اسحب للتوجيه، ولا تدع شاشات الغلتش تمسك بك.">Swipe to steer. Don’t let the glitch TVs catch you.</p><span class="go"><i class="p"></i><span class="gl" data-ar="العب">Play</span></span></div></a></li>
-<li style="--c:#8FD14F;--k:#14290a"><a href="#farm-hunt" data-g="farm"><div class="s"><img src="/site/play/farm.webp" alt="Illustrated farm with hay and an olive tree"></div><div class="b"><h3 lang="en">Farm Hunt</h3><p data-ar="اقرأ اللغز، واعثر عليه في المزرعة، ثم احفر.">Read the riddle, find it on the farm, then dig.</p><span class="go"><i class="p"></i><span class="gl" data-ar="العب">Play</span></span></div></a></li>
-<li style="--c:#FFC93C;--k:#2b1d05"><a href="#the-climb" data-g="climb"><div class="s"><img src="/site/play/climb.webp" alt="Cards that turn real work into jumps"></div><div class="b"><h3 lang="en">The Climb</h3><p data-ar="العمل الحقيقي يمنحك قفزات. اضغط للصعود.">Real work earns jumps. Tap to climb.</p><span class="go"><i class="p"></i><span class="gl" data-ar="العب">Play</span></span></div></a></li>
+<li style="--c:#4A2A8C;--k:#fff"><a href="#clear-to-land" data-g="land"><div class="s"><img src="/site/play/land.webp" alt="Night airfield with glowing flight paths"></div><div class="b"><h3 lang="en">Clear to Land</h3><span class="go"><i class="p"></i><span class="gl" data-ar="العب">Play</span></span></div></a></li>
+<li style="--c:#12A594;--k:#06231f"><a href="#merge-cafe" data-g="cafe"><div class="s"><img src="/site/play/cafe.webp" alt="Glasses of layered drinks to sort"></div><div class="b"><h3 lang="en">Merge Café</h3><span class="go"><i class="p"></i><span class="gl" data-ar="العب">Play</span></span></div></a></li>
+<li style="--c:#1F4FE0;--k:#fff"><a href="#rally-cup" data-g="rally"><div class="s"><img src="/site/play/rally.webp" alt="Padel court with two round players"></div><div class="b"><h3 lang="en">Rally Cup</h3><span class="go"><i class="p"></i><span class="gl" data-ar="العب">Play</span></span></div></a></li>
+<li style="--c:#D62F8A;--k:#fff"><a href="#time-machine" data-g="time"><div class="s"><img src="/site/play/time.webp" alt="Neon maze with a cassette tape hero"></div><div class="b"><h3 lang="en">Time Machine</h3><span class="go"><i class="p"></i><span class="gl" data-ar="العب">Play</span></span></div></a></li>
+<li style="--c:#8FD14F;--k:#14290a"><a href="#farm-hunt" data-g="farm"><div class="s"><img src="/site/play/farm.webp" alt="Illustrated farm with hay and an olive tree"></div><div class="b"><h3 lang="en">Farm Hunt</h3><span class="go"><i class="p"></i><span class="gl" data-ar="العب">Play</span></span></div></a></li>
+<li style="--c:#FFC93C;--k:#2b1d05"><a href="#the-climb" data-g="climb"><div class="s"><img src="/site/play/climb.webp" alt="Character climbing a tower at night"></div><div class="b"><h3 lang="en">The Climb</h3><span class="go"><i class="p"></i><span class="gl" data-ar="العب">Play</span></span></div></a></li>
 </ul></section>
 
 <style>
@@ -112,13 +117,13 @@ header button{pointer-events:auto;margin-inline-start:auto;min-height:46px;paddi
 #psign{position:absolute;z-index:2;inset:8% 6% auto;text-align:center}#psign .neon{font-size:clamp(30px,var(--fs,9vw),68px);overflow-wrap:anywhere}#pn{font-family:var(--f);font-weight:800;letter-spacing:-.02em;line-height:1.1}#psign .b{justify-content:center;font-size:.62em}
 @media(max-width:820px){.cols{gap:8px}.cols button,.cols label{width:42px;height:42px}#yours .w{grid-template-columns:1fr;gap:30px}}
 </style>
-<section id="yours"><div class="w"><div><h2 data-ar="لعبتكم تأخذ ألوانكم.">Your game takes your colours.</h2><p data-ar="اكتب اسم شركتك واختر لونها. سيتغيّر كل شيء هنا من أجلكم.">Type your company’s name and pick its colour. Everything here changes for you.</p>
+<section id="yours"><div class="w"><div><h2 data-ar="لعبتكم تأخذ ألوانكم.">Your game takes your colours.</h2>
 <input id="co" maxlength="22" autocomplete="organization" enterkeyhint="done" data-ph="اسم الشركة" placeholder="Company name" aria-label="Company name">
 <div class="cols" id="cols"></div></div>
 <div id="post" aria-live="polite"><div class="it" id="pit"></div><div id="pch"></div><div id="psign"><p class="neon"><span class="a" id="pn"></span><span class="b"><i class="p"></i><span data-ar="ابدأ اللعب">Press Start</span></span></p></div></div></div></section>
 
 <style>#in{background:var(--orange);color:var(--plum)}#in h2{font-size:clamp(40px,7.4vw,104px);max-width:13ch}#in .r{display:flex;flex-wrap:wrap;gap:24px 60px;margin-top:40px;align-items:baseline}#in h3{font-size:clamp(26px,3vw,40px)}#in p{max-width:48ch;font-weight:500;font-size:19px}</style>
-<section id="in"><div class="w"><h2 data-ar="القاعة لم تعد موجودة. والشركة ما زالت بحاجة إلى أن تلتقي.">The room is gone. The company still needs to meet.</h2><div class="r"><h3 data-ar="فتصبح اللعبة هي المكان.">So the game becomes the venue.</h3><p data-ar="فرقكم موزعة بين المكاتب والفروع والمنازل. أمسية واحدة لم تعد تصل إلى الجميع. اللعبة تصل.">Your people live across offices, branches and homes. One evening no longer reaches everyone. A game does.</p></div></div></section>
+<section id="in"><div class="w"><h2 data-ar="القاعة لم تعد موجودة. والشركة ما زالت بحاجة إلى أن تلتقي.">The room is gone. The company still needs to meet.</h2><div class="r"><h3 data-ar="فتصبح اللعبة هي المكان.">So the game becomes the venue.</h3><p data-ar="لموظفيكم. ولتدريبكم. ولعملائكم.">For your people. Your training. Your customers.</p></div></div></section>
 
 <style>
 #why{background:var(--cream);color:var(--plum)}#why h2{max-width:16ch}
@@ -126,21 +131,20 @@ header button{pointer-events:auto;margin-inline-start:auto;min-height:46px;paddi
 #why h3{font-size:clamp(38px,5.4vw,72px);font-weight:800;line-height:1.1;letter-spacing:-.03em}[dir=rtl] #why h3{letter-spacing:0;line-height:1.4}#why p{font-size:19px;font-weight:500;max-width:52ch}
 @media(max-width:700px){#why li{grid-template-columns:1fr}}
 </style>
-<section id="why"><div class="w"><h2 data-ar="ما الذي تكسبه شركتكم">What your company gains</h2><ul>
-<li><h3 data-ar="صِل">Reach</h3><p data-ar="كل فرع وكل زميل يعمل عن بُعد داخل اللحظة نفسها. لا أحد يبقى خارجها.">Every branch and every remote colleague, inside the same moment. Nobody is left out of it.</p></li>
-<li><h3 data-ar="التزِم">Comply</h3><p data-ar="التدريب الإلزامي في صورة لعبة، مع نتيجة لكل موظف وتقارير إتمام.">Mandatory training becomes a game, with a score for each employee and completion reports.</p></li>
-<li><h3 data-ar="أنتِج">Produce</h3><p data-ar="أول 30 يومًا للموظف الجديد بإرشاد واضح، ليصل إلى الإنتاجية أسرع.">New hires get a guided first 30 days and become productive sooner.</p></li>
-<li><h3 data-ar="احتفِظ">Retain</h3><p data-ar="مواسم تقدير تُبقي أفضل كفاءاتكم في الواجهة.">Recognition seasons keep your top talent visible.</p></li>
-<li><h3 data-ar="بِع">Sell</h3><p data-ar="ألعاب للعملاء في الإطلاقات والمولات والمعارض، مع تسجيل بيانات المهتمين.">Customer games at launches, malls and exhibitions capture leads while people play.</p></li>
-</ul></div></section>
+<section id="why"><div class="w"><h2 data-ar="خلف كل لعبة">Behind every game</h2><ul>
+<li><h3 data-ar="مفهوم">Concept</h3><p data-ar="فكرة واحدة صادقة، ومنها ينمو كل شيء.">One true idea. Everything grows from it.</p></li>
+<li><h3 data-ar="إبداع">Creative</h3><p data-ar="قصتكم تكتب القواعد.">Your story writes the rules.</p></li>
+<li><h3 data-ar="كفاءة">Efficient</h3><p data-ar="رابط واحد. كل الفروع. دون تحميل.">One link. Every branch. No download.</p></li>
+<li><h3 data-ar="إتقان">Excellent</h3><p data-ar="نختبرها حتى تليق باسمكم.">Tested until it is worth your name.</p></li>
+<li><h3 data-ar="أمان">Secure</h3><p data-ar="لا يظهر اسم دون إذن صاحبه.">No name appears without permission.</p></li></ul></div></section>
 
 <style>
 #yr h2{max-width:18ch}.yr{margin-top:48px;display:grid;gap:40px}.yr h3{font-size:26px}.yr p{margin-top:6px;max-width:60ch}
 .mo{margin-top:16px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(3px,.8vw,12px)}.mo i{height:clamp(38px,6vw,84px);background:#fff0d814;clip-path:polygon(50% 0,100% 100%,0 100%)}.mo .x{background:var(--orange)}.mo .y{background:#ff8a4d66}
 </style>
-<section id="yr"><div class="w"><h2 data-ar="الليلة تضيء شهرًا. والموسم يضيء العام.">A night lights one month. A Season lights the year.</h2><div class="yr">
-<div><h3 data-ar="ليلة واحدة">One night</h3><p data-ar="قاعة واحدة لمن يستطيع الحضور، وتنتهي حين تُطفأ الأنوار.">One venue, for the people who can attend. Over when the lights go off.</p><div class="mo" role="img" aria-label="One month lit out of twelve"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="x"></i></div></div>
-<div><h3 data-ar="موسم كامل">A Season</h3><p data-ar="أربع مناسبات في العام، لكل موظف وكل فرع.">Four occasions a year, for every employee and every branch.</p><div class="mo" role="img" aria-label="Four months lit out of twelve"><i></i><i class="x"></i><i></i><i></i><i class="x"></i><i></i><i></i><i></i><i class="x"></i><i></i><i></i><i class="x"></i></div></div></div></div></section>
+<section id="yr"><div class="w"><h2 data-ar="ليلة واحدة، أو عام كامل.">One night, or a whole year.</h2><div class="yr">
+<div><h3 data-ar="ليلة واحدة">One night</h3><div class="mo" role="img" aria-label="One month lit out of twelve"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="x"></i></div></div>
+<div><h3 data-ar="موسم كامل">A Season</h3><div class="mo" role="img" aria-label="Four months lit out of twelve"><i></i><i class="x"></i><i></i><i></i><i class="x"></i><i></i><i></i><i></i><i class="x"></i><i></i><i></i><i class="x"></i></div></div></div></div></section>
 
 <style>
 #get{background:#4A2A8C}#get h2{max-width:14ch}#get ul{margin-top:44px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:30px 36px}#get li{grid-column:span 2}#get li:nth-child(n+4){grid-column:span 3}#get h3{font-size:30px;font-weight:800;color:#FFD25A}#get li p{margin-top:6px;font-size:18px;max-width:38ch}
@@ -148,12 +152,11 @@ header button{pointer-events:auto;margin-inline-start:auto;min-height:46px;paddi
 @media(max-width:800px){#get li:nth-child(n){grid-column:1/-1}}
 </style>
 <section id="get"><div class="w"><h2 id="geth"></h2><ul>
-<li><h3 data-ar="اللوحة">The Board</h3><p data-ar="شركتكم مرسومة كمكان واحد للعب.">Your company, drawn as one place to play.</p></li>
-<li><h3 data-ar="اللعبة">The Play</h3><p data-ar="حركة واحدة يقوم بها الجميع معًا.">One move everyone makes together.</p></li>
-<li><h3 data-ar="السجل">The Record</h3><p data-ar="اللوحة المكتملة بكل الأسماء، مصنوعة لجدرانكم.">The finished Board with every name on it, made for your walls.</p></li>
-<li><h3 data-ar="القطع">The Pieces</h3><p data-ar="رموز وبطاقات وهدايا تبقى بعد أن تُطفأ الشاشات.">Codes, cards and gifts that stay after the screens go dark.</p></li>
-<li><h3 data-ar="الموسم">The Season</h3><p data-ar="المناسبة القادمة، محددة قبل أن تنتهي هذه.">The next occasion, named before this one ends.</p></li></ul>
-<div class="gift"><b data-ar="هدايا لا توضع في الأدراج.">Gifts that never end up in a drawer.</b><p data-ar="قطعة شخصية لكل لاعب، والخريطة المكتملة في إطار، ودبابيس وكؤوس. من تصميم LAMP وصنعها.">A personal piece for every player, the finished map in a frame, pins and trophies. Designed and made by LAMP.</p></div></div></section>
+<li><h3 data-ar="اللوحة">The Board</h3><p data-ar="شركتكم، مكان للعب.">Your company, as a place to play.</p></li>
+<li><h3 data-ar="اللعبة">The Play</h3><p data-ar="حركة واحدة، معًا.">One move, together.</p></li>
+<li><h3 data-ar="السجل">The Record</h3><p data-ar="كل الأسماء، على جداركم.">Every name, on your wall.</p></li>
+<li><h3 data-ar="القطع">The Pieces</h3><p data-ar="هدايا لا توضع في الأدراج.">Gifts that never end up in a drawer.</p></li>
+<li><h3 data-ar="الموسم">The Season</h3><p data-ar="ثم اللعبة التالية.">Then the next one.</p></li></ul></div></section>
 
 <style>
 #sig{background:var(--orange);color:var(--plum);overflow:hidden}#sig .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px clamp(40px,6vw,90px);align-items:center}
@@ -165,7 +168,7 @@ header button{pointer-events:auto;margin-inline-start:auto;min-height:46px;paddi
 #plq span{display:flex;align-items:center;gap:14px;font-size:clamp(15px,1.3vw,18px);font-weight:500;color:#f6e6d4}#plq img{width:clamp(84px,9vw,126px);height:auto}
 @media(max-width:820px){#sig .w{grid-template-columns:1fr}}
 </style>
-<section id="sig"><div class="w"><div><h2 data-ar="بتوقيع LAMP.">Signed by LAMP.</h2><p data-ar="لعبتكم وكؤوسكم وهداياكم تحمل علامة صغيرة. من يراها سيسأل: من بنى هذا؟ وستستمتعون بالإجابة.">Your game, your trophies and your gifts carry a small mark. Those who see it will ask who built them. You will enjoy the answer.</p></div>
+<section id="sig"><div class="w"><div><h2 data-ar="بتوقيع LAMP.">Signed by LAMP.</h2><p data-ar="سيسأل الناس: من بنى هذا؟ وستستمتعون بالإجابة.">People will ask who built it. You will enjoy the answer.</p></div>
 <div id="plq"><i></i><i></i><i></i><i></i><b id="pq"></b><span><em style="font-style:normal" data-ar="بتوقيع">Signed by</em><img src="/site/play/logo.webp" alt="LAMP Play"></span></div></div></section>
 
 <style>#fq details{border-top:2px solid #fff0d833}#fq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:74px;font-size:20px;font-weight:700}#fq summary::-webkit-details-marker{display:none}#fq summary .p{color:var(--orange);font-size:16px;transition:rotate .2s}#fq [open] summary .p{rotate:90deg}#fq details p{padding-bottom:24px;max-width:64ch}#fq h2{margin-bottom:34px}</style>
@@ -185,7 +188,7 @@ footer{background:var(--deep);padding-block:40px 110px;font-size:16px}footer .w{
 #fl{position:fixed;z-index:15;inset-inline:0;bottom:calc(14px + env(safe-area-inset-bottom));margin:auto;width:max-content;max-width:calc(100% - 32px);background:var(--me);color:var(--mi);box-shadow:0 10px 34px #0009;transition:translate .25s,opacity .25s}#fl:hover{background:var(--me)}#fl.off{translate:0 90px;opacity:0;pointer-events:none;visibility:hidden}
 </style>
 <style>#rf .hm{border:0;padding:0;margin:0;min-width:0}#rf .hm legend{font-weight:700;padding:0;margin-bottom:10px}#rf .hm div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#rf .hm label{position:relative;display:block;margin:0}#rf .hm input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer}#rf .hm span{display:grid;place-items:center;min-height:54px;padding:8px;border:2px solid #140f2e40;border-radius:16px;background:#fff;font-weight:600;font-size:17px;text-align:center}#rf .hm input:checked+span{background:var(--plum);border-color:var(--plum);color:var(--cream)}#rf .hm input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}</style>
-<section id="request"><div class="w g2"><div class="l"><h2 id="reqh"></h2><p data-ar="ثلاث إجابات قصيرة ولمسة واحدة. رسالتك تصل إلينا مكتوبة وجاهزة.">Three short answers and one tap. We write the rest of the message for you.</p></div>
+<section id="request"><div class="w g2"><div class="l"><h2 id="reqh"></h2></div>
 <form id="rf"><label for="f-name"><span data-ar="اسمك">Your name</span><input id="f-name" autocomplete="name" enterkeyhint="next" required></label>
 <label for="f-co"><span data-ar="اسم الشركة">Company name</span><input id="f-co" autocomplete="organization" enterkeyhint="next" maxlength="80" required></label>
 <label for="f-need"><span data-ar="ماذا تحتاج؟">What do you need?</span><textarea id="f-need" required data-ph="مثال: لعبة تجمع فروعنا في اليوم الوطني" placeholder="Example: a game that brings our branches together on National Day"></textarea></label>
@@ -231,7 +234,7 @@ function build(n){const W=top_.clientWidth,H=top_.clientHeight,th=TH[n],g=W<700?
  const ok=cells.filter(([x,y])=>x>20&&x<W-130&&y>150&&y<H-130),[cx,cy]=pick(ok.length?ok:cells),cw=[W<700?86:118,W<700?76:102,W<700?66:88][n];
  scene.innerHTML=h;const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.setAttribute('aria-label',L('Something in the dark','شيء في الظلام'));b.style.cssText=`left:${cx}px;top:${cy}px;width:${cw}px;height:${cw*.62|0}px;transform:rotate(${(Math.random()-.5)*36|0}deg)${Math.random()<.5?' scaleX(-1)':''}`;b.innerHTML=Q(th[2],'wall','idle');scene.append(b);tgt=b;b.onclick=found;
  dark.style.setProperty('--r',(W<700?[125,108,92]:[190,165,140])[n]+'px')}
-const move=e=>{const r=top_.getBoundingClientRect();pos=[e.clientX-r.left,e.clientY-r.top];fx=performance.now();paint()};
+const move=e=>{if(!playing)return;const r=top_.getBoundingClientRect();pos=[e.clientX-r.left,e.clientY-r.top];fx=performance.now();paint()};
 const paint=()=>{dark.style.setProperty('--x',pos[0]+'px');dark.style.setProperty('--y',pos[1]+'px')};
 /* while playing: no pinch, no double-tap zoom, no page scroll (iPhone included) */
 for(const t of ['gesturestart','gesturechange','dblclick','touchmove','contextmenu'])top_.addEventListener(t,e=>{if(playing)e.preventDefault()},{passive:false});
@@ -239,15 +242,23 @@ top_.addEventListener('pointermove',move);top_.addEventListener('pointerdown',mo
 let ac;const tone=(f,w=0)=>{try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)}catch(_){}};
 function found(){if(!playing||tgt.dataset.f)return;tgt.dataset.f=1;tgt.innerHTML=Q($$,'wall','look');tgt.classList.add('hit');round++;$('#hn').textContent=round+'/3';tone(520);tone(780,.09);try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}
  if(round===3){playing=false;const s=(performance.now()-t0)/1000;setTimeout(()=>over(s),650)}else setTimeout(()=>build(round),600)}
-function start(){round=0;playing=true;top_.classList.add('play');$('#intro').hidden=$('#end').hidden=true;$('#hud').hidden=false;$('#hn').textContent='0/3';build(0);t0=performance.now();top_.scrollIntoView({block:'start'})}
-function over(s){const nb=!best||s<best;if(nb){best=s;try{localStorage.setItem('lp-find',s)}catch(_){}}last=s;[660,880,1100].forEach((f,i)=>tone(f,i*.1));top_.classList.remove('play');$('#hud').hidden=true;$('#e1').textContent=nb?L('New best','رقم جديد'):L('All found','وجدتها كلها');$('#e2').textContent=s.toFixed(1)+' s';$('#e3').textContent=nb?L('Three chameleons, one lamp. Who in your office is faster?','ثلاث حرباوات ومصباح واحد. من الأسرع في مكتبكم؟'):L('Your best is ','أفضل وقت لك ')+best.toFixed(1)+L(' seconds.',' ثانية.');$('#end').hidden=false;$('#moret').textContent=L('Next: ','التالي: ')+GS[nextOf()].n;$('#more').focus({preventScroll:true})}
+const face=m=>$('#ch0').innerHTML=Q($$,'wall',m);face('look');
+if(!calm)setInterval(()=>{if(vis&&!playing&&!$('#intro').hidden){face('blink');setTimeout(()=>face(Math.random()<.5?'look':'idle'),170)}},2800);
+function start(){if(playing)return;const first=!$('#intro').hidden,a=$('#ch0').getBoundingClientRect();round=0;playing=true;top_.classList.remove('won');top_.classList.add('play');$('#end').hidden=true;$('#hud').hidden=false;$('#hn').textContent='0/3';build(0);t0=performance.now();scrollTo({top:0,behavior:'instant'});
+ if(!first||calm){$('#intro').hidden=true;return}
+ const h=top_.getBoundingClientRect(),b=document.createElement('div'),st=tgt.style;b.id='run';b.style.cssText=`left:${a.left-h.left}px;top:${a.top-h.top}px;width:${a.width}px`;b.innerHTML=Q($$,'wall','look');top_.append(b);$('#intro').classList.add('bye');const fm=$('#fm');fm.hidden=false;t0+=900;
+ setTimeout(()=>{b.innerHTML=Q(TH[0][2],'wall','idle');b.style.left=st.left;b.style.top=st.top;b.style.width=st.width;b.style.opacity=0},260);
+ setTimeout(()=>{b.remove();$('#intro').hidden=true;$('#intro').classList.remove('bye')},1250);setTimeout(()=>fm.hidden=true,1550)}
+addEventListener('keydown',e=>{if(e.code==='Space'&&!playing&&vis&&!$('#intro').hidden&&pl.hidden&&(e.target===document.body)){e.preventDefault();start()}});
+function over(s){const nb=!best||s<best;if(nb){best=s;try{localStorage.setItem('lp-find',s)}catch(_){}}last=s;[660,880,1100].forEach((f,i)=>tone(f,i*.1));top_.classList.replace('play','won');$('#hud').hidden=true;$('#e1').textContent=nb?L('New best','رقم جديد'):L('All found','وجدتها كلها');$('#e2').textContent=s.toFixed(1)+' s';$('#e3').textContent=nb?'':L('Best ','الأفضل ')+best.toFixed(1);$('#end').hidden=false;$('#moret').textContent=L('Next: ','التالي: ')+GS[nextOf()].n;$('#more').focus({preventScroll:true})}
 let last=0;
-$('#go').onclick=$('#again').onclick=start;$('#more').onclick=()=>{$('#end').hidden=true;$('#intro').hidden=false;open_(nextOf())};
+$('#go').onclick=$('#again').onclick=start;$('#more').onclick=()=>{$('#end').hidden=true;$('#intro').hidden=false;top_.classList.remove('won');home();open_(nextOf())};
 const copy=async(b,t)=>{const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent=L('Copied. Paste it in WhatsApp','تم النسخ. الصقه في واتساب')}catch(_){b.textContent=t}setTimeout(()=>b.textContent=o,2600)};
 $('#dare').onclick=e=>copy(e.target,L(`I found 3 chameleons in ${last.toFixed(1)} seconds. Beat me: `,`وجدت 3 حرباوات في ${last.toFixed(1)} ثانية. اهزمني: `)+location.href.split('#')[0]);
-let vis=true;const loop=t=>{if(!vis)return;if(playing&&round<3)$('#ht').textContent=((performance.now()-t0)/1000).toFixed(1);else if(!playing&&t-fx>2200&&!calm){const W=top_.clientWidth,H=top_.clientHeight;pos=W<820?[W*(.5+.3*Math.sin(t/1400)),H*(.3+.12*Math.sin(t/900))]:[W*(.74+.16*Math.sin(t/1700)),H*(.5+.28*Math.sin(t/1100))];paint()}requestAnimationFrame(loop)};
+let vis=true;const loop=t=>{if(!vis)return;if(playing&&round<3)$('#ht').textContent=Math.max(0,(performance.now()-t0)/1000).toFixed(1);requestAnimationFrame(loop)};
 new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!vis){vis=true;requestAnimationFrame(loop)}vis=v}).observe(top_);
-build(0);requestAnimationFrame(loop);let ow=innerWidth;addEventListener('resize',()=>{if(innerWidth!==ow){ow=innerWidth;build(Math.min(round,2))}});
+const home=()=>{dark.style.setProperty('--r',(innerWidth<700?230:330)+'px');const c=$('#ch0').getBoundingClientRect(),h=top_.getBoundingClientRect();pos=[h.width/2,c.top-h.top+c.height*.6];paint()};
+build(0);requestAnimationFrame(loop);requestAnimationFrame(home);let ow=innerWidth;addEventListener('resize',()=>{if(innerWidth!==ow){ow=innerWidth;build(Math.min(round,2));if(!playing)home()}});
 /* reel */
 const reel=$('#reel'),go=d=>reel.scrollBy({left:d*348*(ar?-1:1),behavior:calm?'auto':'smooth'});$('#pv').onclick=()=>go(-1);$('#nx').onclick=()=>go(1);reel.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();go(ar?-1:1)}if(e.key==='ArrowLeft'){e.preventDefault();go(ar?1:-1)}};
 /* language */
@@ -263,7 +274,7 @@ lum=h=>{const[r,g,b]=rgb(h).map(v=>{v/=255;return v<=.04?v/12.92:((v+.055)/1.055
 const SW=['#FF8A4D','#E4002B','#6D2BD9','#0A66FF','#00A78E','#1FA34A'],pz=[];for(let i=0;i<46;i++)pz.push([Math.random(),Math.random(),.1+Math.random()*.07,(Math.random()-.5)*50|0,Math.random()*OB.length|0,i%3]);
 $('#cols').innerHTML=SW.map(c=>`<button type="button" style="--s:${c}" data-c="${c}" aria-label="${c}"></button>`).join('')+'<label><input type="color" id="cc" aria-label="Your own colour"></label>';
 function me_(){const n=me.n.trim(),c=me.c,R=document.documentElement.style,dk=lum(c)>.32;R.setProperty('--me',c);R.setProperty('--mi',dk?'#1E1530':'#ffffff');
- $('#made').hidden=!n;$('#made').textContent=L('Made for ','صُممت لـ ')+n;$('#pn').textContent=n||L('Your name here','اسم شركتكم هنا');$('#psign').style.setProperty('--fs',Math.max(5.2,Math.min(11,120/Math.max(9,(n||'x'.repeat(14)).length)))+'vw');
+ $('#made').textContent=n?L('Games made for '+n,'ألعاب صُنعت لـ '+n):L('Games made for your company','ألعاب تُصنع لشركتكم');$('#tapt').textContent=matchMedia('(hover:hover)').matches?L('Press space to play','اضغط المسافة لتلعب'):L('Tap to play','المس لتلعب');$('#pn').textContent=n||L('Your name here','اسم شركتكم هنا');$('#psign').style.setProperty('--fs',Math.max(5.2,Math.min(11,120/Math.max(9,(n||'x'.repeat(14)).length)))+'vw');
  const a=mix(c,'#ffffff',.12),b=mix(c,'#000000',.22),d=mix(c,'#ffffff',.34);
  $('#pit').innerHTML=pz.map(([x,y,w,r,o,k])=>`<svg viewBox="0 0 64 64" style="left:${x*96-3}%;top:${y*96-3}%;width:${w*100}%;transform:rotate(${r}deg)">${OB[o]([b,a,mix(c,'#000000',.1)][k],b,d)}</svg>`).join('');
  const hi=mix(c,'#ffffff',.42);$('#pch').innerHTML=Q({body:hi,belly:mix(c,'#ffffff',.72),spots:mix(c,'#ffffff',.16),dark:mix(c,'#000000',.6),eye:mix(c,'#ffffff',.6),cheek:mix(c,'#ffffff',.6)},'wall','look');
