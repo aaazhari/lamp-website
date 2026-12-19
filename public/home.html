@@ -188,6 +188,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:18px 48px;align-items:center}footer im
 </style>
 <dialog id="ask" aria-labelledby="ah"><button id="ax" type="button" aria-label="Close">✕</button><form id="af"><h2 id="ah" data-ar="حدّثنا عن اللحظة">Tell us about the moment</h2>
 <label><span data-ar="اسمك">Your name</span><input id="an" autocomplete="name" enterkeyhint="next" required></label>
+<label><span data-ar="اسم الشركة">Company name</span><input id="ac" autocomplete="organization" enterkeyhint="next" maxlength="80" required></label>
 <label><span data-ar="ماذا تحتاج؟">What do you need?</span><textarea id="aw" required data-ph="مثال: إطلاق استراتيجيتنا أمام 300 موظف" placeholder="Example: launch our strategy to 300 people"></textarea></label>
 <button class="btn" type="submit" data-ar="أرسل عبر واتساب">Send on WhatsApp</button></form></dialog>
 <script>{
@@ -207,7 +208,7 @@ $('#lang').onclick=()=>set(!ar);
 const ask=$('#ask');document.querySelectorAll('.ask').forEach(a=>a.onclick=e=>{if(!ask.showModal)return;e.preventDefault();ask.showModal();$('#an').focus()});
 $('#ax').onclick=()=>ask.close();ask.onclick=e=>{if(e.target===ask)ask.close()};
 const ref='EVENT-'+new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit'}).replace(/\D/g,'')+'-'+Array.from({length:3},()=>'ACDEFHJKMNPRTWXY3479'[Math.random()*20|0]).join('');
-$('#af').onsubmit=e=>{e.preventDefault();const n=$('#an').value.trim(),w=$('#aw').value.trim(),t=ar?`*طلب جديد من موقع LAMP*\nالاسم: ${n}\nما أحتاجه: ${w}\nالرقم المرجعي: ${ref}`:`*New request from the LAMP website*\nName: ${n}\nWhat I need: ${w}\nReference: ${ref}`;(window.dataLayer=window.dataLayer||[]).push({event:'whatsapp_request',ref,page:'home'});location.href='https://wa.me/966500032297?text='+encodeURIComponent(t)};
+$('#af').onsubmit=e=>{e.preventDefault();const n=$('#an').value.trim(),c=$('#ac').value.trim(),w=$('#aw').value.trim(),t=ar?`*طلب جديد من موقع LAMP*\nالاسم: ${n}\nالشركة: ${c}\nما أحتاجه: ${w}\nالرقم المرجعي: ${ref}`:`*New request from the LAMP website*\nName: ${n}\nCompany: ${c}\nWhat I need: ${w}\nReference: ${ref}`;(window.dataLayer=window.dataLayer||[]).push({event:'whatsapp_request',ref,page:'home'});location.href='https://wa.me/966500032297?text='+encodeURIComponent(t)};
 try{if(localStorage.getItem('lamp-lang')==='ar')set(true)}catch(_){}
 }</script>
 </body></html>
