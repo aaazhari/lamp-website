@@ -28,7 +28,9 @@
 <style>
 /* LAMP DESIGN.md, Play. An arcade lit by one lamp: plum night, orange light, cream words. */
 :root{color-scheme:dark;--plum:#1E1530;--deep:#130C22;--cream:#FFF0D8;--orange:#FF8A4D;--f:Poppins,"Noto Kufi Arabic",sans-serif;--n:"Pixelify Sans","Reem Kufi",sans-serif}
-*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:20px}
+*{box-sizing:border-box;min-width:0}
+/* no double-tap zoom: taps stay taps, scrolling and pinch still work */
+*{touch-action:manipulation;-webkit-tap-highlight-color:transparent}html{scroll-behavior:smooth;scroll-padding-top:20px}
 body{margin:0;background:var(--plum);color:var(--cream);font:400 17px/1.6 var(--f);overflow-x:clip}
 h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}a{color:inherit}img{display:block;max-width:100%}
 h2{font-weight:800;font-size:clamp(34px,5vw,66px);line-height:1.08;letter-spacing:-.025em;text-wrap:balance}h3{font-weight:700;font-size:22px;line-height:1.25}
@@ -48,7 +50,7 @@ h2{font-weight:800;font-size:clamp(34px,5vw,66px);line-height:1.08;letter-spacin
 #scene{position:absolute;inset:0}#scene svg,#scene button{position:absolute}
 #scene button{background:none;border:0;padding:0;cursor:pointer}#scene button svg{position:static;width:100%;height:100%;display:block}
 #dark{position:absolute;inset:0;pointer-events:none;--x:70%;--y:55%;--r:170px;background:radial-gradient(circle var(--r) at var(--x) var(--y),#ffe9b51c 0,#ffd9901c 55%,#100a1ecc 82%,#100a1ef2 100%)}
-#top.play{touch-action:none;cursor:crosshair}
+#top{-webkit-touch-callout:none}#top.play,#top.play *{touch-action:none;cursor:crosshair}
 header{position:absolute;inset:0 0 auto;z-index:4;pointer-events:none}header .w{display:flex;align-items:center;gap:10px;padding-block:18px}header img{width:116px;height:auto}
 header button{pointer-events:auto;margin-inline-start:auto;min-height:46px;padding:0 18px;border:0;border-radius:23px;background:#fff0d822;color:var(--cream);font:600 15px var(--f);cursor:pointer}
 #intro,#end{position:absolute;inset:0;z-index:3;display:flex;align-items:center;pointer-events:none}#intro a,#intro button,#end a,#end button{pointer-events:auto}
@@ -194,6 +196,8 @@ function build(n){const W=top_.clientWidth,H=top_.clientHeight,th=TH[n],g=W<700?
  dark.style.setProperty('--r',(W<700?[125,108,92]:[190,165,140])[n]+'px')}
 const move=e=>{const r=top_.getBoundingClientRect();pos=[e.clientX-r.left,e.clientY-r.top];fx=performance.now();paint()};
 const paint=()=>{dark.style.setProperty('--x',pos[0]+'px');dark.style.setProperty('--y',pos[1]+'px')};
+/* while playing: no pinch, no double-tap zoom, no page scroll (iPhone included) */
+for(const t of ['gesturestart','gesturechange','dblclick','touchmove','contextmenu'])top_.addEventListener(t,e=>{if(playing)e.preventDefault()},{passive:false});
 top_.addEventListener('pointermove',move);top_.addEventListener('pointerdown',move);
 let ac;const tone=(f,w=0)=>{try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)}catch(_){}};
 function found(){if(!playing||tgt.dataset.f)return;tgt.dataset.f=1;tgt.innerHTML=Q($$,'wall','look');tgt.classList.add('hit');round++;$('#hn').textContent=round+'/3';tone(520);tone(780,.09);try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}

@@ -29,6 +29,8 @@
 /* LAMP DESIGN.md, Events. The logo's A is a cone of light: everything is dark until the lamp finds it. */
 :root{color-scheme:dark;--midnight:#140F2E;--night:#0D0820;--violet:#C600FF;--red:#FF2C4D;--coral:#FF6B48;--lagoon:#57BFC3;--sun:#FFE454;--plum:#470035;--mist:#F7EEFD;--f:Poppins,"Noto Kufi Arabic",sans-serif}
 *{box-sizing:border-box;min-width:0}
+/* no double-tap zoom: taps stay taps, scrolling and pinch still work */
+*{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--midnight);color:#fff;font:400 17px/1.6 var(--f);overflow-x:clip}
 h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
