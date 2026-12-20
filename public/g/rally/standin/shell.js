@@ -146,7 +146,7 @@
         <div class="lp-foot">${t('foot')}</div>`,'scan');
       o.onclick=e=>{ const a=e.target.closest('[data-a]'); if(!a) return; SFX.click();
         if(a.dataset.a==='get'){ Shell.track('cta_get'); location.href='https://lampevent.com/lampplay?from=demo-'+game+(forSlug?'&for='+encodeURIComponent(forSlug):''); }
-        if(a.dataset.a==='book'){ Shell.track('cta_book'); location.href='mailto:play@lampevent.com?subject='+encodeURIComponent('Book a 30-minute play session ('+game+')'); }
+        if(a.dataset.a==='book'){ Shell.track('cta_book'); location.href='mailto:Hello@lampevent.com?subject='+encodeURIComponent('Book a 30-minute play session ('+game+')'); }
         if(a.dataset.a==='again'){ o.remove(); onAgain&&onAgain(); } };
     },
     sfx(name){ (SFX[name]||(()=>{}))(); },
