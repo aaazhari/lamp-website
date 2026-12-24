@@ -1,0 +1,48 @@
+/* LAMP Play Demo Kit — LOCAL STAND-IN (The Climb chat). Replace with the real /demo/kit/ when Chat 0 posts it. */
+:root{--plum:#1E1530;--plum2:#2a1d44;--cream:#FFF0D8;--orange:#FF8A4D;--glow:0 0 6px #FF8A4D,0 0 18px rgba(255,138,77,.7);--cglow:0 0 6px rgba(255,240,216,.9),0 0 16px rgba(255,240,216,.45)}
+.lp-layer{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--cream);font-family:Poppins,"Noto Kufi Arabic",system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+.lp-layer[dir=rtl]{font-family:"Noto Kufi Arabic",Poppins,sans-serif}
+.lp-dark{background:radial-gradient(120% 80% at 50% 30%,#3a2560 0%,var(--plum) 60%,#120c1f 100%)}
+.lp-dark::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.lp-layer>*{position:relative;z-index:1}
+.lp-neon1,.lp-neon2{font-family:"Pixelify Sans",monospace;font-weight:700;letter-spacing:.04em;line-height:1.05;margin:0}
+[dir=rtl] .lp-neon1,[dir=rtl] .lp-neon2{font-family:"Reem Kufi",sans-serif;letter-spacing:0}
+.lp-neon1{color:#FFB48A;text-shadow:var(--glow);font-size:44px}
+.lp-neon2{color:var(--cream);text-shadow:var(--cglow);font-size:30px;margin-top:6px}
+.lp-cur{color:var(--orange);text-shadow:var(--glow);display:inline-block;animation:lpblink 1s steps(1) infinite;margin-inline-end:10px}
+[dir=rtl] .lp-cur{transform:scaleX(-1)}
+@keyframes lpblink{50%{opacity:.15}}
+.lp-hook{margin:18px 0 26px;font-size:16px;line-height:1.45;max-width:320px;opacity:.92}
+.lp-play{width:112px;height:112px;border-radius:50%;border:0;background:var(--orange);box-shadow:0 0 0 8px rgba(255,138,77,.18),0 0 40px rgba(255,138,77,.7);cursor:pointer;display:flex;align-items:center;justify-content:center;animation:lppulse 1.6s ease-in-out infinite}
+.lp-play svg{width:46px;height:46px;margin-left:8px}
+@keyframes lppulse{50%{transform:scale(1.06)}}
+.lp-btn{font:600 16px Poppins,"Noto Kufi Arabic",sans-serif;border:0;border-radius:28px;padding:15px 22px;cursor:pointer;width:100%;max-width:320px;margin:6px 0;background:var(--orange);color:#26150a;box-shadow:0 6px 22px rgba(255,138,77,.4)}
+.lp-btn.ghost{background:rgba(255,240,216,.1);color:var(--cream);box-shadow:none;border:1.5px solid rgba(255,240,216,.35)}
+.lp-btn:disabled{opacity:.35}
+.lp-top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;z-index:2}
+.lp-chip{background:rgba(255,240,216,.12);border:1px solid rgba(255,240,216,.25);color:var(--cream);border-radius:20px;padding:7px 13px;font:600 13px Poppins,"Noto Kufi Arabic",sans-serif;cursor:pointer}
+.lp-made{position:absolute;bottom:22px;font-size:13px;opacity:.85}
+.lp-made b{color:var(--orange)}
+.lp-card{background:rgba(255,240,216,.07);border:1px solid rgba(255,240,216,.18);border-radius:28px;padding:20px;width:100%;max-width:340px;box-sizing:border-box}
+.lp-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px;margin:16px 0}
+.lp-tile{background:rgba(255,240,216,.06);border:1px dashed rgba(255,240,216,.3);border-radius:20px;padding:14px 10px;font-size:13px;line-height:1.3;display:flex;flex-direction:column;align-items:center;gap:6px}
+.lp-tile .ic{font-size:24px}
+.lp-tile .lk{font-size:11px;color:var(--orange);font-weight:700;letter-spacing:.06em}
+.lp-tile:last-child:nth-child(odd){grid-column:span 2}
+.lp-near{font-size:17px;font-weight:600;margin:10px 0 2px}
+.lp-near b{color:var(--orange)}
+.lp-in{width:100%;box-sizing:border-box;border-radius:18px;border:1.5px solid rgba(255,240,216,.3);background:rgba(0,0,0,.25);color:var(--cream);padding:14px 16px;font:500 16px Poppins,"Noto Kufi Arabic",sans-serif;margin:6px 0}
+.lp-small{font-size:12px;opacity:.7;line-height:1.4;margin:8px 0}
+.lp-rec{width:100%;max-width:340px;list-style:none;padding:0;margin:14px 0;text-align:start}
+.lp-rec li{display:flex;gap:10px;padding:9px 14px;border-radius:14px;font-size:14px}
+.lp-rec li:nth-child(odd){background:rgba(255,240,216,.05)}
+.lp-rec li.me{background:var(--orange);color:#26150a;font-weight:700}
+.lp-rec .r{width:22px;opacity:.7}.lp-rec .n{flex:1}.lp-rec .s{font-weight:700}
+.lp-foot{margin-top:18px;font-size:12px;opacity:.65}
+.lp-hand{position:absolute;z-index:60;width:62px;height:62px;pointer-events:none;animation:lptap 1s ease-in-out infinite;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+@keyframes lptap{0%,100%{transform:translate(-20%,0) scale(1)}50%{transform:translate(-20%,10px) scale(.9)}}
+.lp-toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:70;background:var(--orange);color:#26150a;font:700 16px Poppins,"Noto Kufi Arabic",sans-serif;padding:12px 20px;border-radius:24px;box-shadow:0 0 30px rgba(255,138,77,.8);animation:lptoast 2.4s ease forwards;pointer-events:none;white-space:nowrap}
+@keyframes lptoast{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}10%,80%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-10px)}}
+.lp-boot .lp-neon1{font-size:52px}
+.lp-gate{max-width:340px;text-align:start;font-size:14px;line-height:1.5}
+.lp-sample{display:inline-block;font-size:10px;letter-spacing:.1em;border:1px solid rgba(255,240,216,.4);border-radius:8px;padding:2px 6px;margin-inline-start:8px;vertical-align:middle;opacity:.8}

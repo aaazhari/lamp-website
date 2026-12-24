@@ -1,0 +1,1 @@
+for a in l_gift:1.62 u_gift:1.62 l_sales:1.5 u_sales:1.62 l_launch:1.35 u_launch:1.35 l_match:1.28 u_match:1.35; do bv/bin/python sc.py ${a%%:*} ${1} ${a##*:} >/tmp/p_${a%%:*}.log 2>&1; echo ${a%%:*} >> /tmp/port_$1.txt; done

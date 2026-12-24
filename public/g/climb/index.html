@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a1030">
+<title>The Climb · LAMP Play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&family=Poppins:wght@500;600;700;800&family=Reem+Kufi:wght@700&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit/shell.css">
+<style>
+html,body{margin:0;height:100%;background:#0e0820;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{position:relative;margin:0 auto;height:100dvh;height:100vh;max-width:480px;overflow:hidden;background:#1a1030}
+@supports (height:100dvh){#app{height:100dvh}}
+canvas{display:block;width:100%;height:100%}
+/* ---- Signature HUD (Part A shapes; Climb colours) ---- */
+#hud{position:absolute;inset:0;pointer-events:none;font-family:Poppins,"Noto Kufi Arabic",sans-serif;color:#fff;display:none}
+#hud[dir=rtl]{font-family:"Noto Kufi Arabic",Poppins,sans-serif}
+.pill{position:absolute;top:calc(12px + env(safe-area-inset-top));background:rgba(20,10,40,.72);border:1.5px solid rgba(255,214,102,.5);border-radius:22px;padding:6px 14px;backdrop-filter:blur(6px)}
+.pill small{display:block;font-size:10px;letter-spacing:.12em;opacity:.7;font-weight:600}
+.pill b{font-size:22px;font-weight:800;line-height:1.1}
+#score{left:12px}#target{right:12px;text-align:end;border-color:rgba(84,240,255,.6)}
+#target b{color:#7ff6ff}
+#bar{position:absolute;top:calc(74px + env(safe-area-inset-top));left:12px;right:12px;height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+#bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#cfd6e6,#ffd36b 40%,#54f0ff);border-radius:6px;transition:width .3s}
+#hud[dir=rtl] #bar i{inset:0 0 0 auto}
+#row2{position:absolute;top:calc(92px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+#jumps{background:rgba(255,211,107,.16);border-radius:14px;padding:4px 10px;color:#ffd36b}
+#jumps.low{color:#ff6b8a;background:rgba(255,107,138,.18);animation:lpblink .6s steps(1) infinite}
+#time{background:rgba(255,255,255,.1);border-radius:14px;padding:4px 10px}
+#combo{position:absolute;top:calc(128px + env(safe-area-inset-top));width:100%;text-align:center;font-size:24px;font-weight:800;color:#ff5fb0;text-shadow:0 0 12px rgba(255,95,176,.8),0 2px 0 #3a0a2a;opacity:0;transition:opacity .2s,transform .2s}
+#combo.on{opacity:1}
+#chip{position:absolute;top:calc(160px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;background:rgba(84,240,255,.12);border:1px solid rgba(84,240,255,.45);color:#bffaff;border-radius:14px;padding:4px 12px;white-space:nowrap}
+#tray{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:10px;right:10px;display:flex;gap:8px;pointer-events:auto}
+.pu{flex:1;background:rgba(20,10,40,.78);border:1.5px solid rgba(255,255,255,.18);border-radius:20px;padding:8px 6px;display:flex;align-items:center;gap:8px;color:#fff;font:600 12px Poppins,"Noto Kufi Arabic",sans-serif;text-align:start;min-height:52px;box-sizing:border-box}
+.pu .ic{width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.pu small{display:block;font-size:10px;opacity:.65;font-weight:500;line-height:1.2}
+.pu.off{opacity:.35}
+.pu.ready{border-color:#ffd36b;box-shadow:0 0 14px rgba(255,211,107,.55);animation:lppulse 1.2s ease-in-out infinite}
+.pu.active{border-color:#54f0ff;box-shadow:0 0 14px rgba(84,240,255,.55)}
+#pu-boost .ic{background:linear-gradient(135deg,#ff8a4d,#ff5fb0)}#pu-shield .ic{background:linear-gradient(135deg,#54f0ff,#4b7bff)}#pu-magnet .ic{background:linear-gradient(135deg,#b07bff,#ff5fb0)}
+#pops{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pop{position:absolute;transform:translate(-50%,-50%);font:800 22px Poppins,sans-serif;color:#fff;-webkit-text-stroke:5px #1E1530;paint-order:stroke fill;animation:popup 1s ease-out forwards;white-space:nowrap}
+.pop.big{font-size:30px;color:#ffd36b}.pop.pink{color:#ff5fb0}.pop.cyan{color:#7ff6ff}.pop.red{color:#ff6b8a}
+@keyframes popup{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-55%) scale(1)}100%{opacity:0;transform:translate(-50%,-130%)}}
+#banner{position:absolute;top:38%;left:0;right:0;text-align:center;pointer-events:none;opacity:0}
+#banner.on{animation:ban 1.8s ease forwards}
+#banner div{display:inline-block;padding:12px 26px;border-radius:24px;font:800 26px Poppins,"Noto Kufi Arabic",sans-serif;background:linear-gradient(90deg,#ffd36b,#ff8a4d);color:#2a1400;box-shadow:0 0 40px rgba(255,211,107,.7)}
+#banner small{display:block;font-size:12px;letter-spacing:.14em;font-weight:700}
+@keyframes ban{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}22%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+/* ---- Workday ---- */
+#workday{position:absolute;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;padding:22px;box-sizing:border-box;background:radial-gradient(120% 70% at 50% 20%,rgba(70,40,120,.92),rgba(16,8,34,.96));color:#fff8ec;font-family:Poppins,"Noto Kufi Arabic",sans-serif;text-align:center}
+#workday[dir=rtl]{font-family:"Noto Kufi Arabic",Poppins,sans-serif}
+#workday h2{font:700 30px "Pixelify Sans",monospace;color:#ffd36b;text-shadow:0 0 14px rgba(255,211,107,.6);margin:0}
+#workday[dir=rtl] h2{font-family:"Reem Kufi",sans-serif}
+#workday p.s{margin:6px 0 18px;opacity:.85;font-size:14px}
+.wc{width:100%;max-width:340px;display:flex;align-items:center;gap:14px;padding:14px 16px;margin:7px 0;border-radius:24px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.18);color:#fff;font:600 16px Poppins,"Noto Kufi Arabic",sans-serif;text-align:start;cursor:pointer;transition:transform .15s,background .2s;box-sizing:border-box}
+.wc:active{transform:scale(.97)}
+.wc .ic{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none;background:rgba(255,255,255,.1)}
+.wc small{display:block;font-size:12px;opacity:.7;font-weight:500}
+.wc .rw{margin-inline-start:auto;font-size:12px;font-weight:700;padding:6px 10px;border-radius:12px;background:rgba(255,211,107,.15);color:#ffd36b;white-space:nowrap}
+.wc.done{background:rgba(84,240,255,.12);border-color:#54f0ff}
+.wc.done .rw{background:#54f0ff;color:#06222a}
+.wc.done .ic{background:#54f0ff}
+#wgo{margin-top:16px;visibility:hidden}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="c"></canvas>
+  <div id="hud">
+    <div class="pill" id="score"><small data-t="score">SCORE</small><b id="scoreV">0</b></div>
+    <div class="pill" id="target"><small data-t="lvl">LEVEL</small><b id="floorV">1</b></div>
+    <div id="bar"><i id="barI"></i></div>
+    <div id="row2"><span id="jumps">⚡ 0</span></div>
+    <div id="combo">COMBO ×2</div>
+    <div id="chip">Platinum Skyline · 0%</div>
+    <div id="tray">
+      <button class="pu off" id="pu-boost"><span class="ic">🚀</span><span><span data-t="boost">Boost</span><small data-t="boostS">+3 floors · tap</small></span></button>
+      <button class="pu off" id="pu-shield"><span class="ic">🛡️</span><span><span data-t="shield">Shield</span><small data-t="shieldS">survive a miss</small></span></button>
+      <button class="pu off" id="pu-magnet"><span class="ic">🧲</span><span><span data-t="magnet">Magnet</span><small data-t="magnetS">find it on the way</small></span></button>
+    </div>
+    <div id="pops"></div>
+    <div id="banner"><div><small id="banS">LEVEL UP</small><span id="banT">GOLD</span></div></div>
+  </div>
+  <div id="workday"></div>
+</div>
+<script>window.LP_SLUG='the-climb';try{var l=/lang=ar/.test(location.search)?'ar':'en';localStorage.setItem('lp_lang',JSON.stringify(l))}catch(e){}</script>
+<script src="kit/shell.js"></script>
+<script src="../bridge.js?5"></script>
+<script src="game.js?5"></script>
+</body>
+</html>
