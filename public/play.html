@@ -247,6 +247,8 @@ new IntersectionObserver(e=>{if(!e[0].isIntersecting&&playing)idle()}).observe(t
 let ow=innerWidth;addEventListener('resize',()=>{if(innerWidth!==ow){ow=innerWidth;if(playing)idle()}});
 /* reel */
 const reel=$('#reel'),go=d=>reel.scrollBy({left:d*358*(ar?-1:1),behavior:calm?'auto':'smooth'});$('#pv').onclick=()=>go(-1);$('#nx').onclick=()=>go(1);reel.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();go(ar?-1:1)}if(e.key==='ArrowLeft'){e.preventDefault();go(ar?1:-1)}};
+/* ?game=clear-to-land: the game chosen for this visitor comes first */
+try{const g=(new URLSearchParams(location.search).get('game')||'').trim().toLowerCase().replace(/[\s_]+/g,'-'),a=g&&[...reel.querySelectorAll('a')].find(a=>a.hash==='#'+g);if(a){a.querySelectorAll('img').forEach(i=>i.loading='eager');reel.prepend(a.parentNode);const z=()=>{reel.scrollLeft=0};z();requestAnimationFrame(z)}}catch(_){}
 /* language */
 const els=[...document.querySelectorAll('[data-ar]')].map(e=>[e,e.textContent,e.dataset.ar]);
 const set=v=>{ar=v;document.documentElement.lang=v?'ar':'en';document.documentElement.dir=v?'rtl':'ltr';els.forEach(([e,a,b])=>e.textContent=v?b:a);$('#lang').textContent=v?'English':'العربية';$('#lang').lang=v?'en':'ar';document.querySelectorAll('[data-ph]').forEach(e=>{e.dataset.en=e.dataset.en||e.placeholder;e.placeholder=v?e.dataset.ph:e.dataset.en});me_();try{localStorage.setItem('lamp-lang',v?'ar':'en')}catch(_){}};

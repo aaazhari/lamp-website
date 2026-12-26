@@ -2,8 +2,10 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
+import { picture } from "./games";
 
-/* The picture WhatsApp shows for a LAMP link. A personal link (?for=Company) carries the company's name. */
+/* The picture WhatsApp shows for a LAMP link. A personal link (?for=Company) carries the company's name,
+   and ?game=clear-to-land shows that game beside its own gift (pictures: scenes/cards.py). */
 const dir = join(process.cwd(), "lib/card");
 
 export const clean = (v: string | null) => {
@@ -11,8 +13,8 @@ export const clean = (v: string | null) => {
   return /^[\p{Script=Latin}0-9 .,&'’+!()]+$/u.test(n) ? n.replace(/\b[a-z]/g, (m) => m.toUpperCase()) : "";
 };
 
-export async function card(page: "home" | "play", name: string) {
-  const [font, bg] = await Promise.all([readFile(join(dir, "poppins-800.woff")), readFile(join(dir, page + ".jpg"))]);
+export async function card(page: "home" | "play", name: string, slug = "") {
+  const [font, bg] = await Promise.all([readFile(join(dir, "poppins-800.woff")), readFile(join(dir, (page === "home" ? "home" : picture(slug)) + ".jpg"))]);
   const lines: [string, string][] =
     page === "home"
       ? name
