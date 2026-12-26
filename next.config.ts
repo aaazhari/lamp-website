@@ -6,7 +6,10 @@ const chosen = [{ type: "query" as const, key: "game" }];
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: { "/card/*": ["./lib/card/*"], "/open/*": ["./public/home.html", "./public/play.html"] },
   async redirects() {
-    return [{ source: "/lampplay", destination: "/play", permanent: false }];
+    return [
+      { source: "/lampplay", destination: "/play", permanent: false },
+      { source: "/games/pacman", destination: "/", permanent: false },
+    ];
   },
   async rewrites() {
     return {
