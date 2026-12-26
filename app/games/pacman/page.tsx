@@ -10,7 +10,7 @@ export const metadata = {
     siteName: "LAMP Event",
     images: [
       {
-        url: "https://lampevent.com/ihc-invitation.png",
+        url: "https://lampevent.com/site/og-home-1.jpg",
         width: 1200,
         height: 630,
       },
